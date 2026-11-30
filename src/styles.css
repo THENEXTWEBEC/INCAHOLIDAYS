@@ -1208,3 +1208,24 @@ body[data-page="terms"] .site-header {
 .b2b-contact__inner p{margin-bottom:2rem;color:rgba(255,253,248,.75);font-size:1.1rem}
 .b2b-contact__inner .button{background:var(--paper);color:#20382b}
 @media(max-width:700px){.b2b-hero{min-height:62svh;padding-bottom:3.5rem;background-position:58% center}.b2b-strengths{grid-template-columns:1fr}.b2b-service-list article{grid-template-columns:2rem 1fr;gap:.7rem}.b2b-contact__inner h2{font-size:clamp(2.8rem,12vw,4.4rem)}}
+
+.andes-programs{background:var(--paper);}
+.andes-programs .section-heading{max-width:56rem;margin-bottom:2rem}
+.andes-program-nav{display:flex;gap:.65rem;flex-wrap:wrap;margin:2rem 0 3rem}
+.andes-program-nav a{display:inline-flex;align-items:center;gap:.55rem;padding:.75rem 1rem;border:1px solid var(--line);border-radius:999px;color:var(--ink);font-size:.84rem;text-decoration:none;transition:background .2s ease,color .2s ease,border-color .2s ease}
+.andes-program-nav a:hover,.andes-program-nav a:focus-visible{background:#20382b;border-color:#20382b;color:var(--paper)}
+.andes-program-nav svg{width:1rem;height:1rem}
+.andes-program-list{border-top:1px solid var(--line)}
+.andes-program{display:grid;grid-template-columns:minmax(14rem,.72fr) minmax(0,1.28fr);gap:clamp(2rem,6vw,7rem);padding:clamp(2.5rem,5vw,5rem) 0;border-bottom:1px solid var(--line);scroll-margin-top:6rem}
+.andes-program__heading{display:flex;align-items:flex-start;gap:1rem}
+.andes-program__heading>span{color:var(--clay);font-size:.72rem;letter-spacing:.14em}
+.andes-program__heading h3{max-width:16ch;margin:0;font:400 clamp(1.9rem,3.4vw,3.2rem)/1.05 var(--serif);letter-spacing:-.035em}
+.andes-program__content{max-width:52rem;color:var(--muted);font-size:1rem;line-height:1.8}
+.andes-program__content h2,.andes-program__content h3{margin:2rem 0 .8rem;color:var(--ink);font:400 1.55rem/1.2 var(--serif)}
+.andes-program__content h2:first-child,.andes-program__content h3:first-child{margin-top:0}
+.andes-program__content h4{margin:1.4rem 0 .35rem;color:var(--ink);font-size:.94rem;line-height:1.45}
+.andes-program__content p{margin:.65rem 0}
+.andes-program__content ul{padding-left:1.25rem}
+.andes-program__content a{color:var(--ink)}
+.content-pending{margin-top:2.5rem;padding:1rem 1.2rem;border-left:2px solid var(--clay);background:var(--mist);color:var(--muted);line-height:1.65}
+@media(max-width:700px){.andes-program-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:.8rem}.andes-program-nav a{flex:0 0 auto}.andes-program{grid-template-columns:1fr;gap:1.25rem;padding:2rem 0}.andes-program__heading h3{max-width:none}.andes-program__content{font-size:.94rem}}

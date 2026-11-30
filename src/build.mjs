@@ -48,6 +48,84 @@ function itineraryDays(locale, heading, count) {
   });
 }
 
+function sourceText(locale, sectionKey) {
+  const content = locale === "es" ? fullContentEs : fullContent;
+  return content[sectionKey] || "";
+}
+
+function exactProgramDays(locale, sectionKey, heading, count) {
+  const source = sourceText(locale, sectionKey);
+  const start = source.indexOf(heading);
+  if (start < 0) return [];
+  const chunk = source.slice(start);
+  const dayPattern = locale === "es"
+    ? /^\s*(?:\*\*)?Día\s+(\d+)\s*[:|–—-]?\s*([^\n*]*?)(?:\*\*)?\s*$/gim
+    : /^\s*(?:\*\*)?Day\s+(\d+)\s*[:|–—-]?\s*([^\n*]*?)(?:\*\*)?\s*$/gim;
+  const matches = [...chunk.matchAll(dayPattern)].filter(match => Number(match[1]) <= count);
+  if (!matches.length || Number(matches[0][1]) !== 1) return [];
+  return Array.from({ length: count }, (_, index) => {
+    const match = matches[index];
+    if (!match || Number(match[1]) !== index + 1) return null;
+    const bodyStart = match.index + match[0].length;
+    const bodyEnd = matches[index + 1]?.index ?? chunk.length;
+    return {
+      title: match[2].trim(),
+      copy: chunk.slice(bodyStart, bodyEnd).trim().replace(/\\\\\s*\n/g, " ").replace(/\s+/g, " ")
+    };
+  }).filter(Boolean);
+}
+
+function itinerarySection(locale, eyebrow, title, duration, days, intro = "") {
+  const es = locale === "es";
+  if (!days.length) return "";
+  return `<section class="land-itinerary section"><div class="shell"><div class="section-heading"><span class="eyebrow">${escapeHtml(eyebrow)} · ${escapeHtml(duration)}</span><h2>${escapeHtml(title)}</h2>${intro ? `<p>${escapeHtml(intro)}</p>` : ""}</div><ol class="land-itinerary__days">${days.map((day,index)=>`<li><strong>${es ? "Día" : "Day"} ${index+1}${day.title ? ` · ${escapeHtml(day.title)}` : ""}</strong><div><p>${escapeHtml(day.copy)}</p></div></li>`).join("")}</ol><a class="text-link" href="${localizedPath("/plan-your-trip/", locale)}?destination=galapagos&amp;experience=${encodeURIComponent(title)}">${es ? "Consultar este programa" : "Ask about this program"} ${icon("arrow")}</a></div></section>`;
+}
+
+function sourceMarkdownHtml(source) {
+  const blocks = source.trim().split(/\n\s*\n/).map(block => block.trim()).filter(Boolean);
+  return blocks.map(block => {
+    const clean = block.replace(/\\\\\s*\n/g, " ").replace(/\s+/g, " ");
+    if (/^#{1,3}\s/.test(clean)) {
+      const level = Math.min(4, (clean.match(/^#+/) || [""])[0].length + 1);
+      return `<h${level}>${escapeHtml(clean.replace(/^#+\s*/, "").replaceAll("**", ""))}</h${level}>`;
+    }
+    if (/^\*\*[^*]+\*\*$/.test(clean)) return `<h3>${escapeHtml(clean.replaceAll("**", ""))}</h3>`;
+    const lines = block.split("\n").map(line => line.trim()).filter(Boolean);
+    if (lines.length && lines.every(line => /^[-•]\s/.test(line))) return `<ul>${lines.map(line=>`<li>${escapeHtml(line.replace(/^[-•]\s*/, ""))}</li>`).join("")}</ul>`;
+    const day = clean.match(/^\*\*?(?:Day|Día)\s+\d+[^*]*\*\*?$/i);
+    if (day) return `<h4>${escapeHtml(clean.replaceAll("**", ""))}</h4>`;
+    return `<p>${escapeHtml(clean.replaceAll("**", "").replaceAll("*", ""))}</p>`;
+  }).join("");
+}
+
+function sourceSlice(source, startMarker, endMarker) {
+  const start = source.indexOf(startMarker);
+  if (start < 0) return "";
+  const end = endMarker ? source.indexOf(endMarker, start + startMarker.length) : -1;
+  return source.slice(start, end > start ? end : source.length).trim();
+}
+
+function andesPrograms(locale = "en") {
+  const es = locale === "es";
+  const source = sourceText(locale, "Ecuadorian Andes") || sourceText("en", "Ecuadorian Andes");
+  const intro = sourceSlice(source, "About the Andean region", "Day Tours from Quito");
+  const quito = sourceSlice(source, "Quito: World Heritage Site", "Experience Ecuador's Colorful Markets");
+  const markets = sourceSlice(source, "Experience Ecuador's Colorful Markets", "Adventure in the Heart of Ecuador: Baños");
+  const banos = sourceSlice(source, "Adventure in the Heart of Ecuador: Baños", "Haciendas Tour");
+  const haciendas = sourceSlice(source, "Haciendas Tour", "Fascinating Cuenca and its Surroundings");
+  const cuenca = sourceSlice(source, "Fascinating Cuenca and its Surroundings", "Ecuador : Land of Sun");
+  const nonoHref = localizedPath("/villa-doris/", locale);
+  const categories = [
+    { id:"nono", number:"01", title:es?"Nono y el bosque nublado":"Nono & the Cloud Forest", content:`<p>${es?"Conoce Villa Doris, una propiedad de Inca Holidays en Nono, y explora la Ruta del Colibrí.":"Discover Villa Doris, an Inca Holidays property in Nono, and explore the Eco-route of the Hummingbird."}</p><a class="text-link" href="${nonoHref}">${es?"Conocer Villa Doris y sus programas":"Explore Villa Doris and its programs"} ${icon("arrow")}</a>` },
+    { id:"day-tours", number:"02", title:es?"Excursiones de un día desde Quito":"Day Tours from Quito", content:`${sourceMarkdownHtml(quito)}${sourceMarkdownHtml(markets)}` },
+    { id:"multi-day", number:"03", title:es?"Experiencias de varios días":"Multi-Day Experiences", content:`${sourceMarkdownHtml(banos)}${sourceMarkdownHtml(haciendas)}` },
+    { id:"cuenca", number:"04", title:es?"Cuenca y sus alrededores":"Fascinating Cuenca and its Surroundings", content:sourceMarkdownHtml(cuenca) },
+    { id:"historic-haciendas", number:"05", title:es?"Haciendas históricas":"Historic Haciendas", content:`<p>${es?"El recorrido de 8 días por haciendas históricas está incluido en Experiencias de varios días.":"The 8-day Historic Haciendas itinerary appears under Multi-Day Experiences."}</p><a class="text-link" href="#multi-day">${es?"Ver itinerario de haciendas":"View the Haciendas itinerary"} ${icon("arrow")}</a>` }
+  ];
+  const sunPending = /Ecuador\s*:\s*Land of Sun/i.test(source);
+  return `<section class="andes-programs section" id="andes-programs"><div class="shell"><div class="section-heading"><span class="eyebrow">${es?"Encuentra tu experiencia":"Find your experience"}</span><h2>${es?"Cinco formas de descubrir los Andes.":"Five ways to discover the Andes."}</h2><p>${es?"Explora una salida de un día, una estancia en Nono o una ruta de varios días.":"Choose a day tour, a stay in Nono or a multi-day journey."}</p></div><nav class="andes-program-nav" aria-label="${es?"Experiencias andinas":"Andean experiences"}">${categories.map(c=>`<a href="#${c.id}">${c.title} ${icon("arrow")}</a>`).join("")}</nav><div class="andes-program-list">${categories.map(c=>`<section class="andes-program" id="${c.id}"><div class="andes-program__heading"><span>${c.number}</span><h3>${c.title}</h3></div><div class="andes-program__content">${c.content}</div></section>`).join("")}</div>${sunPending?`<p class="content-pending"><strong>${es?"Ecuador: Land of Sun · 11 días / 10 noches":"Ecuador: Land of Sun · 11 days / 10 nights"}</strong> — ${es?"Itinerario pendiente de recibir; no se publica una página incompleta.":"Itinerary details are pending; no incomplete tour page is published."}</p>`:""}</div></section>`;
+}
+
 const escapeHtml = (value = "") => String(value)
   .replaceAll("&", "&amp;")
   .replaceAll("<", "&lt;")
@@ -428,6 +506,8 @@ function yachtAnahiPage(locale = "en") {
     <section class="anahi-cabins section"><div class="shell anahi-cabins__grid"><div class="anahi-cabins__copy"><span class="eyebrow">${es ? "El espacio" : "The space"}</span><h2>${es ? "Un lugar al que da gusto volver." : "A place you will want to return to."}</h2><p>${es ? "Las cabinas combinan líneas limpias, luz natural y detalles suaves para que el descanso también forme parte de la expedición." : "The cabins pair clean lines, natural light and quiet details, making rest part of the expedition too."}</p><a class="text-link" href="${localizedPath("/plan-your-trip/", locale)}?destination=galapagos&amp;experience=Yacht%20Anahi">${es ? "Consultar Yacht Anahi" : "Ask about Yacht Anahi"} ${icon("arrow")}</a></div><figure class="anahi-cabin anahi-cabin--twin reveal"><img src="/assets/images/yacht-anahi-double-cabin.png" alt="${es ? "Cabina twin convertible de Yacht Anahi" : "Yacht Anahi convertible twin cabin"}" loading="lazy" decoding="async"><figcaption>${es ? "Cabina convertible twin" : "Convertible twin cabin"}</figcaption></figure><figure class="anahi-cabin anahi-cabin--suite reveal"><img src="/assets/images/yacht-anahi-triple-suite.png" alt="${es ? "Suite triple de Yacht Anahi" : "Yacht Anahi triple suite"}" loading="lazy" decoding="async"><figcaption>${es ? "Suite triple" : "Triple suite"}</figcaption></figure></div></section>
     <section class="anahi-wildlife section section--deep"><div class="shell anahi-wildlife__grid"><figure class="anahi-wildlife__image reveal"><img src="/assets/images/yacht-anahi-marine-iguana.jpg" alt="${es ? "Iguana marina de Galápagos sobre una roca" : "Galápagos marine iguana resting on rock"}" loading="lazy" decoding="async"></figure><div class="anahi-wildlife__copy"><span class="eyebrow light">${es ? "La vida silvestre" : "The wildlife"}</span><h2>${es ? "La naturaleza no está lejos." : "Nature is never far away."}</h2><p>${es ? "En Galápagos, el encuentro comienza antes de llegar a tierra: una silueta en el agua, unas alas sobre la cubierta, una iguana quieta sobre la lava." : "In the Galápagos, the encounter begins before you reach shore: a shape in the water, wings above the deck, an iguana still on the lava."}</p><a class="text-link light" href="${localizedPath("/destinations/galapagos/", locale)}">${es ? "Explorar Galápagos" : "Explore the Galápagos"} ${icon("diagonal")}</a></div></div></section>
     <section class="gallery-section section anahi-gallery" aria-label="${es ? "Galería de Yacht Anahi y Galápagos" : "Yacht Anahi and Galápagos gallery"}"><div class="shell section-heading"><span class="eyebrow reveal">${es ? "En tierra y en el agua" : "On shore and at sea"}</span><h2 class="reveal">${es ? "Mira más de cerca." : "Look closer."}</h2></div><div class="shell">${gallery(galleryItems, "anahi")}</div></section>
+    ${itinerarySection(locale, es ? "Programa de expedición" : "Expedition itinerary", es ? "Expedición de 5 días" : "5-day expedition", es ? "5 días / 4 noches" : "5 days / 4 nights", exactProgramDays(locale, "Galápagos Islands", es ? "Experiencia (5 días / 4 noches)" : "Expedition Itinerary (5 days / 4 nights)", 5))}
+    ${itinerarySection(locale, es ? "Programa de expedición" : "Expedition itinerary", es ? "Expedición de 8 días" : "8-day expedition", es ? "8 días / 7 noches" : "8 days / 7 nights", exactProgramDays(locale, "Galápagos Islands", es ? "Experiencia (8 días / 7 noches)" : "Expedition Itinerary (8 days / 7 nights)", 8))}
     ${finalCta(es ? "Tu viaje a Galápagos" : "Your Galápagos journey", es ? "Deja que las islas marquen el ritmo." : "Let the islands set the pace.")}
   </main>`;
 }
@@ -474,6 +554,7 @@ function endemicYachtPage(locale = "en") {
     <section class="anahi-cabins section"><div class="shell anahi-cabins__grid"><div class="anahi-cabins__copy"><span class="eyebrow">${es ? "El alojamiento" : "The accommodation"}</span><h2>${es ? "Una suite con el mar dentro." : "A suite with the sea inside."}</h2><p>${es ? "Las Golden Suites están diseñadas para que la luz, el agua y la sensación de amplitud acompañen cada noche del viaje." : "Golden Suites are designed so light, water and a sense of space accompany every night of the journey."}</p><a class="text-link" href="${localizedPath("/plan-your-trip/", locale)}?destination=galapagos">${es ? "Planificar Galápagos" : "Plan the Galápagos"} ${icon("arrow")}</a></div><figure class="anahi-cabin anahi-cabin--twin reveal"><img src="/assets/images/endemic-golden-suite-10.jpg" alt="${es ? "Golden Suite de Endemic con vistas al mar" : "Endemic Golden Suite with ocean views"}" loading="lazy" decoding="async"><figcaption>Golden Suite</figcaption></figure><figure class="anahi-cabin anahi-cabin--suite reveal"><img src="/assets/images/endemic-golden-suite-6.jpg" alt="${es ? "Segunda vista de una Golden Suite de Endemic" : "Endemic Golden Suite interior"}" loading="lazy" decoding="async"><figcaption>${es ? "Suite frente al mar" : "Sea-facing suite"}</figcaption></figure></div></section>
     <section class="anahi-wildlife section section--deep"><div class="shell anahi-wildlife__grid"><figure class="anahi-wildlife__image reveal"><img src="/assets/images/endemic-kayak.jpg" alt="${es ? "Viajeros en kayak junto a una costa volcánica de Galápagos" : "Travelers kayaking beside a volcanic Galápagos coast"}" loading="lazy" decoding="async"></figure><div class="anahi-wildlife__copy"><span class="eyebrow light">${es ? "La aventura" : "The adventure"}</span><h2>${es ? "El océano también es un sendero." : "The ocean is a trail too."}</h2><p>${es ? "Remar junto a la lava, cruzar una bahía tranquila y ver cómo la vida marina aparece a pocos metros: Endemic acerca la expedición al agua." : "Paddle beside lava, cross a quiet bay and watch marine life appear just metres away: Endemic brings the expedition close to the water."}</p><a class="text-link light" href="${localizedPath("/destinations/galapagos/", locale)}">${es ? "Explorar Galápagos" : "Explore the Galápagos"} ${icon("diagonal")}</a></div></div></section>
     <section class="gallery-section section anahi-gallery endemic-gallery" aria-label="${es ? "Galería de Endemic" : "Endemic gallery"}"><div class="shell section-heading"><span class="eyebrow reveal">${es ? "El yate por dentro y por fuera" : "Inside and out"}</span><h2 class="reveal">${es ? "Mira más de cerca." : "Look closer."}</h2></div><div class="shell">${gallery(galleryItems, "anahi")}</div></section>
+    ${itinerarySection(locale, es ? "Programa del crucero" : "Cruise itinerary", "Off The Beaten Path Expedition", es ? "8 días / 7 noches" : "8 days / 7 nights", exactProgramDays(locale, "Galápagos Islands", "Off The Beaten Path Expedition", 8))}
     ${finalCta(es ? "Tu viaje a Galápagos" : "Your Galápagos journey", es ? "Deja que Endemic te acerque a las islas." : "Let Endemic bring you closer to the islands.")}
   </main>`.replaceAll(/(\.jpg)(?=["\\s])/g, "$1?v=20261112");
 }
@@ -509,6 +590,7 @@ function naturalistExpeditionPage(locale = "en") {
     <section class="anahi-rhythm section section--muted"><div class="shell"><div class="section-heading anahi-rhythm__heading"><span class="eyebrow">${es ? "El ritmo del viaje" : "The rhythm of the journey"}</span><h2>${es ? "La naturaleza lleva la agenda." : "Nature sets the agenda."}</h2></div><div class="anahi-rhythm__grid"><article><span>01</span><h3>${es ? "Desembarcos" : "Landings"}</h3><p>${es ? "Camina por costas de lava, playas claras y senderos donde la fauna no se esconde." : "Walk lava shores, bright beaches and trails where wildlife does not hide."}</p></article><article><span>02</span><h3>${es ? "Vida marina" : "Marine life"}</h3><p>${es ? "Nada o navega junto a tortugas, aves marinas y aguas transparentes." : "Swim or boat alongside turtles, seabirds and clear water."}</p></article><article><span>03</span><h3>${es ? "Mirada local" : "Local insight"}</h3><p>${es ? "Guías naturalistas conectan cada especie con el paisaje y la historia de las islas." : "Naturalist guides connect each species with the landscape and history of the islands."}</p></article></div></div></section>
     <section class="anahi-wildlife section section--deep"><div class="shell anahi-wildlife__grid"><figure class="anahi-wildlife__image reveal"><img src="/assets/images/naturalist-turtle.jpg" alt="${es ? "Tortuga marina nadando en Galápagos" : "Green sea turtle swimming in the Galapagos"}" loading="lazy" decoding="async"></figure><div class="anahi-wildlife__copy"><span class="eyebrow light">${es ? "La vida silvestre" : "The wildlife"}</span><h2>${es ? "La fauna está en todas partes." : "Wildlife is everywhere."}</h2><p>${es ? "Un flamenco en la laguna, un piquero sobre la lava o una tortuga bajo el agua: Galápagos recompensa la atención." : "A flamingo in the lagoon, a booby on the lava or a turtle below the surface: the Galapagos rewards attention."}</p><a class="text-link light" href="${localizedPath("/destinations/galapagos/", locale)}">${es ? "Explorar Galápagos" : "Explore the Galapagos"} ${icon("diagonal")}</a></div></div></section>
     <section class="gallery-section section anahi-gallery" aria-label="${es ? "Galería de la expedición naturalista" : "Naturalist Expedition gallery"}"><div class="shell section-heading"><span class="eyebrow reveal">${es ? "En tierra y en el agua" : "On shore and on the water"}</span><h2 class="reveal">${es ? "Mira más de cerca." : "Look closer."}</h2></div><div class="shell">${gallery(galleryItems, "anahi")}</div></section>
+    ${itinerarySection(locale, es ? "Programa terrestre" : "Land-based itinerary", "Naturalist Expedition", es ? "8 días / 7 noches" : "8 days / 7 nights", exactProgramDays(locale, "Galápagos Islands", es ? "Naturalist Expedition" : "Naturalist Expedition (8 days / 7 nights)", 8))}
     ${finalCta(es ? "Tu viaje a Galápagos" : "Your Galapagos journey", es ? "Deja que las islas te sorprendan." : "Let the islands surprise you.")}
   </main>`;
 }
@@ -533,6 +615,7 @@ function darwinsStepsPage(locale = "en") {
     <section class="anahi-cabins section"><div class="shell anahi-cabins__grid"><div class="anahi-cabins__copy"><span class="eyebrow">${es ? "Tu base" : "Your base"}</span><h2>${es ? "Vuelve a un lugar tranquilo." : "Return to somewhere calm."}</h2><p>${es ? "Una habitación luminosa para descansar entre excursiones y mantener el viaje sencillo, personal y conectado con la isla." : "A bright room to rest between excursions, keeping the journey simple, personal and connected to the island."}</p><a class="text-link" href="${localizedPath("/plan-your-trip/", locale)}?destination=galapagos">${es ? "Consultar el tour" : "Ask about the tour"} ${icon("arrow")}</a></div><figure class="anahi-cabin anahi-cabin--twin reveal"><img src="/assets/images/darwins-steps-room-1.jpg" alt="${es ? "Habitación doble de Darwin's Steps" : "Darwin's Steps double room"}" loading="lazy" decoding="async"><figcaption>${es ? "Habitación doble" : "Double room"}</figcaption></figure><figure class="anahi-cabin anahi-cabin--suite reveal"><img src="/assets/images/darwins-steps-room-2.jpg" alt="${es ? "Habitación de Darwin's Steps con cama matrimonial" : "Darwin's Steps room with double bed"}" loading="lazy" decoding="async"><figcaption>${es ? "Habitación con cama matrimonial" : "Double-bed room"}</figcaption></figure></div></section>
     <section class="anahi-wildlife section section--deep"><div class="shell anahi-wildlife__grid"><figure class="anahi-wildlife__image reveal"><img src="/assets/images/darwins-steps-tortoise.jpg" alt="${es ? "Tortuga gigante en Santa Cruz" : "Giant tortoise in Santa Cruz"}" loading="lazy" decoding="async"></figure><div class="anahi-wildlife__copy"><span class="eyebrow light">${es ? "La isla" : "The island"}</span><h2>${es ? "Santa Cruz abre muchas puertas." : "Santa Cruz opens many doors."}</h2><p>${es ? "Desde los bosques altos hasta la costa y las islas cercanas, Santa Cruz es una base natural para leer la historia viva de Galápagos." : "From the highlands to the coast and nearby islands, Santa Cruz is a natural base for reading the living history of the Galapagos."}</p><a class="text-link light" href="${localizedPath("/destinations/galapagos/", locale)}">${es ? "Explorar Galápagos" : "Explore the Galapagos"} ${icon("diagonal")}</a></div></div></section>
     <section class="gallery-section section anahi-gallery" aria-label="${es ? "Galería de Darwin's Steps" : "Darwin's Steps gallery"}"><div class="shell section-heading"><span class="eyebrow reveal">${es ? "La experiencia" : "The experience"}</span><h2 class="reveal">${es ? "Mira más de cerca." : "Look closer."}</h2></div><div class="shell">${gallery(galleryItems, "anahi")}</div></section>
+    ${itinerarySection(locale, es ? "Programa terrestre" : "Land-based itinerary", "Darwin's Steps", es ? "4 días / 3 noches" : "4 days / 3 nights", exactProgramDays(locale, "Galápagos Islands", "Darwin's Steps", 4))}
     ${finalCta(es ? "Tu viaje a Galápagos" : "Your Galapagos journey", es ? "Descubre las islas desde Santa Cruz." : "Discover the islands from Santa Cruz.")}
   </main>`;
 }
@@ -589,6 +672,7 @@ ${d.slug === "galapagos" ? "" : `    <section class="gallery-section section">
         ${d.experiences.map(([title,copy],index)=>`<article class="experience-row reveal"><span>${String(index+1).padStart(2,"0")}</span><h3>${title}</h3><p>${copy}</p>${icon(index % 2 ? "route" : "compass")}</article>`).join("")}
       </div>
     </section>`}
+    ${d.slug === "andes" ? andesPrograms(locale) : ""}
     ${finalCta(es ? `Diseña un viaje por ${d.name}` : `Build a journey with ${d.name}`, es ? "Haz de este paisaje parte de tu historia." : "Make this landscape part of your story.")}
   </main>`;
 }
