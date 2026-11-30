@@ -642,6 +642,14 @@ function b2bTravelPartnersPage() {
   return `<main id="main" class="b2b-page">
     <section class="b2b-hero" style="--b2b-image:url('/assets/images/hero-andes-2400.webp')"><div class="shell b2b-hero__copy"><h1>B2B Travel Partners</h1><p>Your trusted local partner in Ecuador.</p></div></section>
     <section class="b2b-intro section"><div class="shell"><div class="b2b-section-heading"><h2>Why Work With Inca Holidays?</h2></div><p class="b2b-intro__copy">We know that exceptional travel is built on trust and reliable relationships. As an Ecuadorian-owned company with deep roots across all four regions, we partner with international agencies to craft personalized, seamless journeys that showcase the true soul of our country.</p><div class="b2b-strengths">${strengths.map(([title, copy], i) => `<article><span>${String(i + 1).padStart(2, "0")}</span><h3>${title}</h3><p>${copy}</p></article>`).join("")}</div></div></section>
+    <section class="b2b-gallery-section section" aria-label="Explore Ecuador with Inca Holidays">
+      <div class="shell b2b-gallery">
+        <figure class="b2b-gallery__item b2b-gallery__item--large"><img src="/assets/images/andes-textiles.webp" alt="Traditional Andean textiles and local culture" loading="lazy" decoding="async"><figcaption>Andes · Cultura</figcaption></figure>
+        <figure class="b2b-gallery__item"><img src="/assets/images/amazon-community.webp" alt="Community experience in the Ecuadorian Amazon" loading="lazy" decoding="async"><figcaption>Amazonía · Comunidad</figcaption></figure>
+        <figure class="b2b-gallery__item"><img src="/assets/images/galapagos-iguana.webp" alt="Marine iguana in the Galápagos Islands" loading="lazy" decoding="async"><figcaption>Galápagos · Naturaleza</figcaption></figure>
+        <figure class="b2b-gallery__item"><img src="/assets/images/about-local-connection.webp" alt="A local host sharing Ecuadorian culture with travelers" loading="lazy" decoding="async"><figcaption>Encuentros locales</figcaption></figure>
+      </div>
+    </section>
     <section class="b2b-services section section--muted"><div class="shell"><div class="b2b-section-heading"><h2>Services for B2B Partners</h2><p>Serving as your trusted DMC in Ecuador, we offer regional knowledge, seamless operational logistics, and dedicated hospitality to ensure flawless journeys for your guests.</p></div><div class="b2b-service-list">${services.map(([title, copy], i) => `<article><span>${String(i + 1).padStart(2, "0")}</span><div><h3>${title}</h3><p>${copy}</p></div></article>`).join("")}</div></div></section>
     <section class="b2b-contact section"><div class="shell b2b-contact__inner"><span class="eyebrow light">CONTACT</span><h2>Let's Build Great Travel Experiences Together</h2><a class="button button--light" href="/plan-your-trip/">Contact our team to discuss your next travel program. ${icon("arrow")}</a></div></section>
   </main>`;
