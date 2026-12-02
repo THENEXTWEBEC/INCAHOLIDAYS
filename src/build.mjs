@@ -8,7 +8,7 @@ import { destinations, pages, site, villa } from "./content.mjs";
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const src = join(root, "src");
 const dist = join(root, "dist");
-const assetVersion = "20261126-worlds-horizontal";
+const assetVersion = "20261202-andes-gallery-labels";
 const fullContent = JSON.parse(await readFile(join(src, "full-content.json"), "utf8"));
 const fullContentEs = JSON.parse(await readFile(join(src, "full-content-es.json"), "utf8"));
 
@@ -322,11 +322,11 @@ function destinationSequence(d, index, locale = "es") {
   </article>`;
 }
 
-function gallery(items, variant = "") {
+function gallery(items, variant = "", labels = []) {
   return `<div class="gallery-grid${variant ? ` gallery-grid--${variant}` : ""}">
     ${items.map(([file, alt], index) => `<button class="gallery-item gallery-item--${(index % 4) + 1} reveal" type="button" data-gallery-item data-src="/assets/images/${file}" data-alt="${escapeHtml(alt)}" aria-label="Open image: ${escapeHtml(alt)}">
       <img src="/assets/images/${file}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async">${variant === "villa" ? "" : `
-      <span class="gallery-item__number">${String(index + 1).padStart(2, "0")}</span>`}
+      ${labels[index] ? `<span class="gallery-item__caption">${escapeHtml(labels[index])}</span>` : ""}<span class="gallery-item__number">${String(index + 1).padStart(2, "0")}</span>`}
     </button>`).join("")}
   </div>`;
 }
@@ -672,7 +672,7 @@ function destinationPage(d, locale = "en") {
     <!--full-copy-->
 ${d.slug === "galapagos" ? "" : `    <section class="gallery-section section">
       <div class="shell section-heading"><span class="eyebrow reveal">A sense of place</span><h2 class="reveal">Look closer.</h2></div>
-      <div class="shell">${gallery(d.gallery)}</div>
+      <div class="shell">${gallery(d.gallery, "", d.slug === "andes" ? (es ? ["Tejidos andinos", "Cascadas de montaña", "Iglesias coloniales", "Fiestas tradicionales"] : ["Andean textiles", "Mountain waterfalls", "Colonial churches", "Traditional festivals"]) : [])}</div>
     </section>
     <section class="experience-list-section section section--muted">
       <div class="shell section-heading"><span class="eyebrow reveal">Ways to explore</span><h2 class="reveal">Explore your way.</h2></div>
