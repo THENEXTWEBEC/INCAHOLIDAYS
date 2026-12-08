@@ -677,7 +677,7 @@ function destinationPage(d, locale = "en") {
     <!--full-copy-->
 ${d.slug === "galapagos" ? "" : `    <section class="gallery-section section">
       <div class="shell section-heading"><span class="eyebrow reveal">A sense of place</span><h2 class="reveal">Look closer.</h2></div>
-      <div class="shell">${gallery(d.gallery, "", d.slug === "andes" ? (es ? ["Centro histórico de Quito", "Quito al anochecer", "Cúpulas de Cuenca al atardecer", "La catedral y los tejados de Cuenca", "La ruta de las cascadas en Baños", "Volcanes y paisajes de altura", "Productos frescos del mercado", "Sabores locales", "Artesanías y tejidos andinos"] : ["Quito’s historic center", "Quito after dark", "Cuenca’s domes at sunset", "Cuenca Cathedral and rooftops", "Waterfall route in Baños", "Volcanoes and highland scenery", "Fresh market produce", "Local flavors", "Andean crafts and textiles"]) : [], locale)}</div>
+      <div class="shell">${gallery(d.gallery, "", d.slug === "andes" ? (es ? ["Centro histórico de Quito", "Quito al anochecer", "Cúpulas de Cuenca al atardecer", "La catedral y los tejados de Cuenca", "La ruta de las cascadas en Baños", "Volcanes y paisajes de altura", "Productos frescos del mercado", "Sabores locales", "Artesanías y tejidos andinos", "La Mitad del Mundo, cerca de Quito", "Basílica de Baños", "Patio de hacienda", "Interior de una hacienda histórica", "Jardines y caballos"] : ["Quito’s historic center", "Quito after dark", "Cuenca’s domes at sunset", "Cuenca Cathedral and rooftops", "Waterfall route in Baños", "Volcanoes and highland scenery", "Fresh market produce", "Local flavors", "Andean crafts and textiles", "The Equator near Quito", "Baños Basilica", "Hacienda courtyard", "Inside a historic hacienda", "Hacienda gardens and horses"]) : [], locale)}</div>
     </section>
     <section class="experience-list-section section section--muted">
       <div class="shell section-heading"><span class="eyebrow reveal">Ways to explore</span><h2 class="reveal">Explore your way.</h2></div>
@@ -1177,6 +1177,26 @@ const andesPhotoCopies = [
   [
     "day tour experience colorful market .jpg",
     "andes-market-crafts.jpg"
+  ],
+  [
+    "Day Tours Quito_ World heritage(2).jpg",
+    "andes-quito-equator.jpg"
+  ],
+  [
+    "adventure in the heart.WEBP",
+    "andes-banos-basilica.webp"
+  ],
+  [
+    "adventure in the heart of ecuador(1).WEBP",
+    "andes-hacienda-courtyard.webp"
+  ],
+  [
+    "hacienda(2).jpeg",
+    "andes-hacienda-interior.jpg"
+  ],
+  [
+    "hacienda.WEBP",
+    "andes-hacienda-horses.webp"
   ]
 ];
 for (const [source, target] of andesPhotoCopies) {
