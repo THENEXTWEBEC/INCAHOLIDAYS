@@ -322,12 +322,17 @@ function destinationSequence(d, index, locale = "es") {
   </article>`;
 }
 
-function gallery(items, variant = "", labels = []) {
+function gallery(items, variant = "", labels = [], locale = "en") {
+  const openLabel = locale === "es" ? "Abrir imagen" : "Open image";
   return `<div class="gallery-grid${variant ? ` gallery-grid--${variant}` : ""}">
-    ${items.map(([file, alt], index) => `<button class="gallery-item gallery-item--${(index % 4) + 1} reveal" type="button" data-gallery-item data-src="/assets/images/${file}" data-alt="${escapeHtml(alt)}" aria-label="Open image: ${escapeHtml(alt)}">
-      <img src="/assets/images/${file}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async">${variant === "villa" ? "" : `
-      ${labels[index] ? `<span class="gallery-item__caption">${escapeHtml(labels[index])}</span>` : ""}<span class="gallery-item__number">${String(index + 1).padStart(2, "0")}</span>`}
-    </button>`).join("")}
+    ${items.map(([file, alt, altEs], index) => {
+      const localizedAlt = locale === "es" && altEs ? altEs : alt;
+      const caption = labels[index];
+      return `<button class="gallery-item gallery-item--${(index % 4) + 1} reveal" type="button" data-gallery-item data-src="/assets/images/${file}" data-alt="${escapeHtml(localizedAlt)}" aria-label="${openLabel}: ${escapeHtml(localizedAlt)}">
+      <img src="/assets/images/${file}" alt="${escapeHtml(localizedAlt)}" loading="lazy" decoding="async">${variant === "villa" ? "" : `
+      ${caption ? `<span class="gallery-item__caption">${escapeHtml(caption)}</span>` : ""}<span class="gallery-item__number">${String(index + 1).padStart(2, "0")}</span>`}
+    </button>`;
+    }).join("")}
   </div>`;
 }
 
@@ -672,7 +677,7 @@ function destinationPage(d, locale = "en") {
     <!--full-copy-->
 ${d.slug === "galapagos" ? "" : `    <section class="gallery-section section">
       <div class="shell section-heading"><span class="eyebrow reveal">A sense of place</span><h2 class="reveal">Look closer.</h2></div>
-      <div class="shell">${gallery(d.gallery, "", d.slug === "andes" ? (es ? ["Tejidos andinos", "Cascadas de montaña", "Iglesias coloniales", "Fiestas tradicionales"] : ["Andean textiles", "Mountain waterfalls", "Colonial churches", "Traditional festivals"]) : [])}</div>
+      <div class="shell">${gallery(d.gallery, "", d.slug === "andes" ? (es ? ["Centro histórico de Quito", "Quito al anochecer", "Cúpulas de Cuenca al atardecer", "La catedral y los tejados de Cuenca", "La ruta de las cascadas en Baños", "Volcanes y paisajes de altura", "Productos frescos del mercado", "Sabores locales", "Artesanías y tejidos andinos"] : ["Quito’s historic center", "Quito after dark", "Cuenca’s domes at sunset", "Cuenca Cathedral and rooftops", "Waterfall route in Baños", "Volcanoes and highland scenery", "Fresh market produce", "Local flavors", "Andean crafts and textiles"]) : [], locale)}</div>
     </section>
     <section class="experience-list-section section section--muted">
       <div class="shell section-heading"><span class="eyebrow reveal">Ways to explore</span><h2 class="reveal">Explore your way.</h2></div>
@@ -1136,6 +1141,48 @@ if (!hasBuiltAssets) {
   await mkdir(join(dist, "assets"), { recursive: true });
   await copyTree(join(src, "assets"), join(dist, "assets"));
   await copyTree(join(root, "assets", "images"), join(dist, "assets", "images"));
+const andesPhotoCopies = [
+  [
+    "Day Tours Quito_ World heritage(1).jpg",
+    "andes-quito-historic-center.jpg"
+  ],
+  [
+    "Day Tours Quito_ World heritage.jpg",
+    "andes-quito-night.jpg"
+  ],
+  [
+    "Fascinating Cuenca.jpg",
+    "andes-cuenca-sunset.jpg"
+  ],
+  [
+    "Fascinating Cuenca-Exploring cuencaJPG.jpg",
+    "andes-cuenca-rooftops.jpg"
+  ],
+  [
+    "adventure in the heart Baños.jpg",
+    "andes-banos-waterfall.jpg"
+  ],
+  [
+    "day tour experience colorful market.PNG",
+    "andes-highland-volcano.png"
+  ],
+  [
+    "day tour experience colorful market.jpg",
+    "andes-market-produce.jpg"
+  ],
+  [
+    "day tour experience colorful market(1).jpg",
+    "andes-market-local-flavors.jpg"
+  ],
+  [
+    "day tour experience colorful market .jpg",
+    "andes-market-crafts.jpg"
+  ]
+];
+for (const [source, target] of andesPhotoCopies) {
+  await copyFile(join(root, source), join(dist, "assets", "images", target));
+}
+
 }
 await mkdir(join(dist, "assets"), { recursive: true });
 await copyFile(join(src, "styles.css"), join(dist, "assets", "styles.css"));
