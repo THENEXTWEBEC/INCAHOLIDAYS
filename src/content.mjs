@@ -68,7 +68,7 @@ export const destinations = [
       ["andes-market-produce.jpg", "Market stall with fresh fruit and vegetables", "Puesto de mercado con frutas y verduras frescas"],
       ["andes-market-local-flavors.jpg", "Local foods wrapped in leaves at a market", "Productos locales envueltos en hojas en un mercado"],
       ["andes-market-crafts.jpg", "Market stall displaying colorful woven goods and crafts", "Puesto de mercado con tejidos, bolsos y artesanías coloridas"]
-    ]
+    ],
     credit: "Hero photograph: Andres Medina / Unsplash"
   },
   {
