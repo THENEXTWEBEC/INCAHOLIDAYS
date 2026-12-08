@@ -8,7 +8,7 @@ import { destinations, pages, site, villa } from "./content.mjs";
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const src = join(root, "src");
 const dist = join(root, "dist");
-const assetVersion = "20261202-andes-gallery-labels";
+const assetVersion = "20261208-andes-gallery-photos3";
 const fullContent = JSON.parse(await readFile(join(src, "full-content.json"), "utf8"));
 const fullContentEs = JSON.parse(await readFile(join(src, "full-content-es.json"), "utf8"));
 
@@ -677,7 +677,7 @@ function destinationPage(d, locale = "en") {
     <!--full-copy-->
 ${d.slug === "galapagos" ? "" : `    <section class="gallery-section section">
       <div class="shell section-heading"><span class="eyebrow reveal">A sense of place</span><h2 class="reveal">Look closer.</h2></div>
-      <div class="shell">${gallery(d.gallery, "", d.slug === "andes" ? (es ? ["Centro histórico de Quito", "Quito al anochecer", "Cúpulas de Cuenca al atardecer", "La catedral y los tejados de Cuenca", "La ruta de las cascadas en Baños", "Volcanes y paisajes de altura", "Productos frescos del mercado", "Sabores locales", "Artesanías y tejidos andinos", "La Mitad del Mundo, cerca de Quito", "Basílica de Baños", "Patio de hacienda", "Interior de una hacienda histórica", "Jardines y caballos"] : ["Quito’s historic center", "Quito after dark", "Cuenca’s domes at sunset", "Cuenca Cathedral and rooftops", "Waterfall route in Baños", "Volcanoes and highland scenery", "Fresh market produce", "Local flavors", "Andean crafts and textiles", "The Equator near Quito", "Baños Basilica", "Hacienda courtyard", "Inside a historic hacienda", "Hacienda gardens and horses"]) : [], locale)}</div>
+      <div class="shell">${gallery(d.gallery, "", d.slug === "andes" ? (es ? ["Centro histórico de Quito", "Quito al anochecer", "Cúpulas de Cuenca al atardecer", "La catedral y los tejados de Cuenca", "La ruta de las cascadas en Baños", "Volcanes y paisajes de altura", "Productos frescos del mercado", "Sabores locales", "Artesanías y tejidos andinos", "La Mitad del Mundo, cerca de Quito", "Basílica de Baños", "Patio de hacienda", "Interior de una hacienda histórica", "Jardines y caballos", "Interior barroco de iglesia", "Cumbre nevada al atardecer", "Llamas de altura", "Retrato andino", "Nubes sobre los Andes", "Caminata por el bosque", "Laguna de cráter", "Lana y fibras naturales", "Música y artesanías", "Habitación de hacienda", "Comedor de hacienda", "Patio de hacienda azul", "Camino andino de piedra"] : ["Quito’s historic center", "Quito after dark", "Cuenca’s domes at sunset", "Cuenca Cathedral and rooftops", "Waterfall route in Baños", "Volcanoes and highland scenery", "Fresh market produce", "Local flavors", "Andean crafts and textiles", "The Equator near Quito", "Baños Basilica", "Hacienda courtyard", "Inside a historic hacienda", "Hacienda gardens and horses", "Baroque church interior", "Snowy peak at sunset", "Highland llamas", "Andean portrait", "Clouds over the Andes", "A walk through the forest", "Highland crater lake", "Wool and natural fibers", "Music and crafts", "Hacienda guest room", "Hacienda dining room", "Blue hacienda courtyard", "An Andean stone path"]) : [], locale)}</div>
     </section>
     <section class="experience-list-section section section--muted">
       <div class="shell section-heading"><span class="eyebrow reveal">Ways to explore</span><h2 class="reveal">Explore your way.</h2></div>
@@ -1197,6 +1197,58 @@ const andesPhotoCopies = [
   [
     "hacienda.WEBP",
     "andes-hacienda-horses.webp"
+  ],
+  [
+    "Day Tours Quito_ World heritage(3).jpg",
+    "andes-quito-baroque-interior.jpg"
+  ],
+  [
+    "Ecuador land of sun(1).jpg",
+    "andes-volcano-sunset.jpg"
+  ],
+  [
+    "Ecuador land of sun(2).JPG",
+    "andes-llamas.jpg"
+  ],
+  [
+    "Ecuador land of sun(3).jpg",
+    "andes-local-portrait.jpg"
+  ],
+  [
+    "Ecuador land of sun(4).jpg",
+    "andes-cloud-mountains.jpg"
+  ],
+  [
+    "Ecuador land of sun.jpg",
+    "andes-cloud-forest-hike.jpg"
+  ],
+  [
+    "Haciendas tour.jpg",
+    "andes-crater-lake.jpg"
+  ],
+  [
+    "day tour experience colorful markets.jpg",
+    "andes-market-wool.jpg"
+  ],
+  [
+    "day tour experience colorful markets(1).jpg",
+    "andes-market-music.jpg"
+  ],
+  [
+    "hacienda .jpeg",
+    "andes-hacienda-bedroom.jpg"
+  ],
+  [
+    "hacienda(2).WEBP",
+    "andes-hacienda-dining-room.webp"
+  ],
+  [
+    "hacienda(3).jpeg",
+    "andes-hacienda-courtyard-blue.jpg"
+  ],
+  [
+    "Fascinating Cuenca- Inca Trail.JPG",
+    "andes-inca-trail.jpg"
   ]
 ];
 for (const [source, target] of andesPhotoCopies) {
