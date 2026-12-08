@@ -67,7 +67,12 @@ export const destinations = [
       ["andes-highland-volcano.png", "Snow-capped volcano above a rural highland landscape", "Volcán nevado sobre un paisaje rural de altura"],
       ["andes-market-produce.jpg", "Market stall with fresh fruit and vegetables", "Puesto de mercado con frutas y verduras frescas"],
       ["andes-market-local-flavors.jpg", "Local foods wrapped in leaves at a market", "Productos locales envueltos en hojas en un mercado"],
-      ["andes-market-crafts.jpg", "Market stall displaying colorful woven goods and crafts", "Puesto de mercado con tejidos, bolsos y artesanías coloridas"]
+      ["andes-market-crafts.jpg", "Market stall displaying colorful woven goods and crafts", "Puesto de mercado con tejidos, bolsos y artesanías coloridas"],
+      ["andes-quito-equator.jpg", "Monument at the Equator near Quito", "Monumento de la Mitad del Mundo cerca de Quito"],
+      ["andes-banos-basilica.webp", "Basilica of Baños beneath the Tungurahua highlands", "Basílica de Baños al pie de los Andes de Tungurahua"],
+      ["andes-hacienda-courtyard.webp", "Warmly lit courtyard of a traditional hacienda", "Patio iluminado de una hacienda tradicional"],
+      ["andes-hacienda-interior.jpg", "Historic hacienda corridor with traditional furnishings", "Pasillo de hacienda histórica con mobiliario tradicional"],
+      ["andes-hacienda-horses.webp", "Horses in the garden courtyard of a highland hacienda", "Caballos en el patio ajardinado de una hacienda andina"]
     ],
     credit: "Hero photograph: Andres Medina / Unsplash"
   },
