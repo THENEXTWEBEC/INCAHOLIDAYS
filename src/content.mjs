@@ -59,11 +59,16 @@ export const destinations = [
       ["Local cultures", "Create respectful encounters that connect landscape with the people who live there."]
     ],
     gallery: [
-      ["andes-textiles.webp", "Colorful woven textiles from Ecuador's highlands"],
-      ["andes-waterfall.webp", "Andean waterfall surrounded by cloud forest"],
-      ["andes-church.webp", "Historic church in Ecuador's Andean region"],
-      ["andes-festival.webp", "Traditional dance in an Andean community"]
-    ],
+      ["andes-quito-historic-center.jpg", "Historic architecture in Quito beneath a blue sky", "Arquitectura histórica de Quito bajo el cielo azul"],
+      ["andes-quito-night.jpg", "An illuminated church in a Quito plaza at night", "Iglesia iluminada en una plaza de Quito por la noche"],
+      ["andes-cuenca-sunset.jpg", "Blue domes of Cuenca Cathedral at sunset", "Cúpulas azules de la catedral de Cuenca al atardecer"],
+      ["andes-cuenca-rooftops.jpg", "Elevated view over Cuenca Cathedral and city rooftops", "Vista elevada de la catedral y los tejados de Cuenca"],
+      ["andes-banos-waterfall.jpg", "Andean waterfall beside a path through lush vegetation", "Cascada andina junto a un sendero entre vegetación"],
+      ["andes-highland-volcano.png", "Snow-capped volcano above a rural highland landscape", "Volcán nevado sobre un paisaje rural de altura"],
+      ["andes-market-produce.jpg", "Market stall with fresh fruit and vegetables", "Puesto de mercado con frutas y verduras frescas"],
+      ["andes-market-local-flavors.jpg", "Local foods wrapped in leaves at a market", "Productos locales envueltos en hojas en un mercado"],
+      ["andes-market-crafts.jpg", "Market stall displaying colorful woven goods and crafts", "Puesto de mercado con tejidos, bolsos y artesanías coloridas"]
+    ]
     credit: "Hero photograph: Andres Medina / Unsplash"
   },
   {
