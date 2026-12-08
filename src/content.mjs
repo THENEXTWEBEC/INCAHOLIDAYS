@@ -72,7 +72,20 @@ export const destinations = [
       ["andes-banos-basilica.webp", "Basilica of Baños beneath the Tungurahua highlands", "Basílica de Baños al pie de los Andes de Tungurahua"],
       ["andes-hacienda-courtyard.webp", "Warmly lit courtyard of a traditional hacienda", "Patio iluminado de una hacienda tradicional"],
       ["andes-hacienda-interior.jpg", "Historic hacienda corridor with traditional furnishings", "Pasillo de hacienda histórica con mobiliario tradicional"],
-      ["andes-hacienda-horses.webp", "Horses in the garden courtyard of a highland hacienda", "Caballos en el patio ajardinado de una hacienda andina"]
+      ["andes-hacienda-horses.webp", "Horses in the garden courtyard of a highland hacienda", "Caballos en el patio ajardinado de una hacienda andina"],
+      ["andes-quito-baroque-interior.jpg", "Baroque gilded church interior in Quito", "Interior barroco dorado de una iglesia en Quito"],
+      ["andes-volcano-sunset.jpg", "Snowy Andean peak glowing at sunset", "Cumbre andina nevada iluminada al atardecer"],
+      ["andes-llamas.jpg", "Llamas standing together in a highland woodland", "Llamas juntas en un bosque de altura"],
+      ["andes-local-portrait.jpg", "Andean woman in traditional clothing", "Mujer andina con vestimenta tradicional"],
+      ["andes-cloud-mountains.jpg", "Clouds drifting across a green Andean valley", "Nubes sobre un valle verde de los Andes"],
+      ["andes-cloud-forest-hike.jpg", "Travelers walking a forest trail", "Viajeros recorriendo un sendero de bosque"],
+      ["andes-crater-lake.jpg", "Highland crater lake surrounded by volcanic slopes", "Laguna de cráter rodeada de laderas volcánicas"],
+      ["andes-market-wool.jpg", "Artisan working with wool and natural fibers at a market", "Artesana trabajando con lana y fibras naturales en un mercado"],
+      ["andes-market-music.jpg", "Local musicians and crafts in an Andean market", "Músicos locales y artesanías en un mercado andino"],
+      ["andes-hacienda-bedroom.jpg", "Traditional hacienda guest room with a fireplace", "Habitación de hacienda tradicional con chimenea"],
+      ["andes-hacienda-dining-room.webp", "Dining room inside a historic hacienda", "Comedor en el interior de una hacienda histórica"],
+      ["andes-hacienda-courtyard-blue.jpg", "Blue-walled hacienda courtyard beneath a mountain peak", "Patio de hacienda con muros azules bajo una montaña"],
+      ["andes-inca-trail.jpg", "Stone path through an Andean landscape", "Camino de piedra en un paisaje andino"]
     ],
     credit: "Hero photograph: Andres Medina / Unsplash"
   },
