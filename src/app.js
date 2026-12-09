@@ -80,7 +80,7 @@ if (reduceMotion || !("IntersectionObserver" in window)) {
   });
 }
 
-if (!reduceMotion && !window.matchMedia("(pointer: coarse) and (max-width: 760px)").matches) {
+if (!reduceMotion) {
   const parallaxItems = document.querySelectorAll("[data-parallax-media]");
   let ticking = false;
   const updateParallax = () => {
@@ -109,7 +109,7 @@ const worldPrev = document.querySelector("[data-world-prev]");
 const worldNext = document.querySelector("[data-world-next]");
 const memory = document.querySelector(".memory-section");
 
-if (journey && !reduceMotion && !window.matchMedia("(pointer: coarse) and (max-width: 760px)").matches) {
+if (journey && !reduceMotion) {
   const sceneNames = isSpanish ? ["Chimborazo · 6.263 m", "Amazonía · Napo", "Costa · Chocó Andino", "Galápagos · Pacífico"] : ["Chimborazo · 6,263 m", "Amazon · Napo", "Coast · Chocó Andino", "Galápagos · Pacific"];
   let scheduled = false;
   const loadLandscape = index => {
@@ -123,7 +123,8 @@ if (journey && !reduceMotion && !window.matchMedia("(pointer: coarse) and (max-w
   const clamp01 = value => Math.max(0, Math.min(1, value));
   const paintJourney = () => {
     const bounds = journey.getBoundingClientRect();
-    const progress = clamp01(-bounds.top / Math.max(1, bounds.height - window.innerHeight));
+    const stageHeight = journey.querySelector(".journey-stage")?.getBoundingClientRect().height || window.innerHeight;
+    const progress = clamp01(-bounds.top / Math.max(1, bounds.height - stageHeight));
     const scene = Math.min(3, Math.floor(progress * 4));
     const blend = progress * 4 - scene;
     if (progress > .02) loadLandscape(scene + 1);
@@ -203,7 +204,7 @@ if (worlds && worldTrack) {
   schedule();
 }
 
-if (!reduceMotion && memory && !window.matchMedia("(pointer: coarse) and (max-width: 760px)").matches) {
+if (!reduceMotion && memory) {
   let scheduled = false;
   const paintMemory = () => {
     const bounds = memory.getBoundingClientRect();
