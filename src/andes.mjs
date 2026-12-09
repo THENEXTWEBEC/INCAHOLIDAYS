@@ -11,6 +11,157 @@ const photos = {
   cajas: [['cuenca-el-cajas','Lakes and páramo in El Cajas','Lagunas y páramo en El Cajas']],
   haciendas: [['hacienda-courtyard-blue','A colorful highland hacienda','Una colorida hacienda andina'],['hacienda-bedroom','A traditional hacienda guest room','Una habitación de hacienda tradicional'],['hacienda-dining-room','The hacienda dining room','El comedor de la hacienda'],['hacienda-interior','Inside a historic hacienda','Interior de una hacienda histórica'],['hacienda-horses','Horses and hacienda gardens','Caballos y jardines de hacienda'],['crater-lake','A highland crater lake','Una laguna de cráter andina'],['highland-volcano','Volcanoes along the Andean route','Volcanes de la ruta andina']]
 };
+// Per-photograph focal points, reviewed in both desktop and mobile frames.
+const composition = {
+  "quito-historic-center": [
+    "50% 65%",
+    "50% 68%"
+  ],
+  "quito-baroque-interior": [
+    "50% 50%",
+    "50% 50%",
+    "contain"
+  ],
+  "quito-equator": [
+    "50% 68%",
+    "50% 70%"
+  ],
+  "quito-night": [
+    "50% 78%",
+    "50% 80%"
+  ],
+  "market-crafts": [
+    "50% 52%",
+    "48% 52%"
+  ],
+  "market-produce": [
+    "50% 58%",
+    "52% 58%",
+    "contain"
+  ],
+  "market-local-flavors": [
+    "50% 60%",
+    "50% 62%"
+  ],
+  "market-wool": [
+    "65% 45%",
+    "67% 45%"
+  ],
+  "market-music": [
+    "50% 65%",
+    "50% 65%"
+  ],
+  "banos-waterfall": [
+    "36% 50%",
+    "36% 52%"
+  ],
+  "banos-adventure": [
+    "50% 50%",
+    "50% 50%",
+    "contain"
+  ],
+  "banos-basilica": [
+    "75% 48%",
+    "76% 48%"
+  ],
+  "banos-volcano": [
+    "50% 42%",
+    "50% 42%"
+  ],
+  "banos-courtyard": [
+    "50% 52%",
+    "50% 54%"
+  ],
+  "volcano-sunset": [
+    "48% 45%",
+    "48% 45%"
+  ],
+  "cloud-mountains": [
+    "50% 57%",
+    "50% 57%"
+  ],
+  "cloud-forest-hike": [
+    "50% 58%",
+    "50% 58%"
+  ],
+  "llamas": [
+    "50% 35%",
+    "50% 35%"
+  ],
+  "local-portrait": [
+    "50% 0%",
+    "50% 0%"
+  ],
+  "cuenca-sunset": [
+    "47% 54%",
+    "47% 54%"
+  ],
+  "cuenca-rooftops": [
+    "50% 25%",
+    "50% 22%"
+  ],
+  "cuenca-cathedral": [
+    "50% 72%",
+    "50% 72%"
+  ],
+  "cuenca-architecture": [
+    "50% 15%",
+    "50% 13%"
+  ],
+  "ingapirca": [
+    "60% 55%",
+    "60% 55%",
+    "contain"
+  ],
+  "cuenca-el-cajas": [
+    "50% 72%",
+    "50% 72%"
+  ],
+  "hacienda-courtyard-blue": [
+    "50% 54%",
+    "50% 54%",
+    "contain"
+  ],
+  "hacienda-bedroom": [
+    "60% 55%",
+    "60% 55%"
+  ],
+  "hacienda-dining-room": [
+    "50% 50%",
+    "50% 50%",
+    "contain"
+  ],
+  "hacienda-interior": [
+    "50% 42%",
+    "50% 42%"
+  ],
+  "hacienda-horses": [
+    "50% 58%",
+    "50% 58%"
+  ],
+  "crater-lake": [
+    "50% 55%",
+    "50% 55%"
+  ],
+  "highland-volcano": [
+    "50% 40%",
+    "50% 39%"
+  ],
+  "villa": [
+    "55% 58%",
+    "55% 58%"
+  ],
+  "garden": [
+    "50% 55%",
+    "50% 55%"
+  ],
+  "bird": [
+    "53% 50%",
+    "53% 50%",
+    "contain"
+  ]
+};
+
 function normalize(source) {
   return source.replace(/&#xA0;|&nbsp;/gi,' ').replace(/&#x20;/gi,' ').replace(/&#x9;/gi,' ')
     .replaceAll('**','').replace(/(^|\s)\*|\*(?=\s|$)/g,'$1').replaceAll('\\','')
@@ -33,8 +184,10 @@ function carousel(items,id,locale) {
     +'<div class="andes-carousel__track" id="'+id+'-photos" data-andes-track tabindex="0" aria-label="'+(es?'Fotografías. Desliza o usa las flechas del teclado.':'Photographs. Swipe or use the arrow keys.')+'">'
     +items.map(([name,en,sp,existing],index)=>{
       const caption=es?sp:en,src='/assets/images/'+(existing||'andes-'+name+'.webp');
+      const [desktop, mobile, fit = 'cover'] = composition[name] || ['50% 50%', '50% 50%'];
+      const framing = '--photo-focus:'+desktop+';--photo-focus-mobile:'+mobile+';--photo-fit:'+fit;
       const small=existing?'':' srcset="/assets/images/andes-'+name+'-800.webp 800w, '+src+' 1600w" sizes="(max-width: 760px) 88vw, 43vw"';
-      return '<figure class="andes-carousel__slide" role="group" aria-roledescription="'+(es?'diapositiva':'slide')+'" aria-label="'+(index+1)+' / '+count+'"><button type="button" data-gallery-item data-src="'+src+'" data-alt="'+escape(caption)+'" aria-label="'+(es?'Ampliar imagen':'Enlarge image')+': '+escape(caption)+'"><img src="'+src+'"'+small+' alt="'+escape(caption)+'" width="1600" height="1200" loading="lazy" decoding="async"><span class="andes-carousel__enlarge" aria-hidden="true">↗</span></button><figcaption>'+escape(caption)+'</figcaption></figure>';
+      return '<figure class="andes-carousel__slide" role="group" aria-roledescription="'+(es?'diapositiva':'slide')+'" aria-label="'+(index+1)+' / '+count+'"><button type="button" data-gallery-item data-src="'+src+'" data-alt="'+escape(caption)+'" aria-label="'+(es?'Ampliar imagen':'Enlarge image')+': '+escape(caption)+'"><img style="'+framing+'" src="'+src+'"'+small+' alt="'+escape(caption)+'" width="1600" height="1200" loading="lazy" decoding="async"><span class="andes-carousel__enlarge" aria-hidden="true">↗</span></button><figcaption>'+escape(caption)+'</figcaption></figure>';
     }).join('')+'</div>'
     +(count>1?'<div class="andes-carousel__controls"><span class="andes-carousel__count" data-andes-count aria-live="polite" aria-atomic="true">01 / '+String(count).padStart(2,'0')+'</span><div><button type="button" data-andes-prev aria-controls="'+id+'-photos" aria-label="'+(es?'Foto anterior':'Previous photo')+'" disabled>'+arrow+'</button><button type="button" data-andes-next aria-controls="'+id+'-photos" aria-label="'+(es?'Foto siguiente':'Next photo')+'">'+arrow+'</button></div></div>':'')+'</div>';
 }

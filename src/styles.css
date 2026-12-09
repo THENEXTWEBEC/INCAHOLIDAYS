@@ -1333,3 +1333,31 @@ body[data-page="terms"] .site-header {
  .andes-chapter__crosslink a{margin-left:0}
 }
 @media(prefers-reduced-motion:reduce){.andes-carousel__slide img,.andes-editorial a,.andes-editorial button,.andes-itinerary summary svg,.andes-market__plus{transition:none}.andes-carousel__slide>button:hover img{transform:none}}
+
+/* Warm photographic mounts; preserve full compositions where a crop would remove a subject. */
+.andes-carousel__slide>button{
+ padding:clamp(.55rem,1.05vw,.95rem);
+ border:1px solid rgba(155,78,56,.3);
+ background:#eee5d7;
+ box-shadow:inset 0 0 0 1px rgba(255,253,248,.7);
+ border-radius:3px;
+}
+.andes-carousel__slide img{
+ object-fit:var(--photo-fit,cover);
+ object-position:var(--photo-focus,50% 50%);
+ background:#eee5d7;
+ border-radius:1px;
+ outline:1px solid rgba(24,32,25,.1);
+ outline-offset:-1px;
+}
+.andes-carousel__slide>button:hover img{transform:none}
+.andes-carousel__enlarge{
+ right:clamp(1.05rem,1.65vw,1.6rem);
+ bottom:clamp(1.05rem,1.65vw,1.6rem);
+ border:1px solid rgba(24,32,25,.12);
+}
+@media(max-width:760px){
+ .andes-carousel__slide>button{padding:.55rem}
+ .andes-carousel__slide img{object-position:var(--photo-focus-mobile,var(--photo-focus,50% 50%))}
+ .andes-carousel__enlarge{right:1rem;bottom:1rem}
+}
