@@ -1401,3 +1401,30 @@ body[data-page="destination-andes"] .story-visual img{
 }
 
 body[data-page="destination-andes"] #story{scroll-margin-top:calc(var(--header-height) + 1.25rem)}
+
+/* Mobile photo mounts follow the photograph, without wide bands inside the border. */
+.andes-carousel__enlarge svg{width:1rem;height:1rem}
+.andes-chapter__heading>a svg{width:1.15rem;height:1.15rem}
+.andes-market__plus svg{display:block;width:1.2rem;height:1.2rem}
+.worlds-arrows button svg{width:1.2rem;height:1.2rem}
+.worlds-arrows button:first-child svg{transform:rotate(180deg)}
+.full-copy__section summary>span svg{display:block;width:1rem;height:1rem}
+@media(max-width:760px){
+ .andes-carousel__track{align-items:flex-start;transition:height .2s ease}
+ .andes-carousel__slide{display:grid;justify-items:center;align-content:start;align-self:flex-start;height:auto}
+ .andes-carousel__slide>button{
+  display:block;width:max-content;max-width:100%;height:auto;aspect-ratio:auto;
+  padding:.5rem;flex:none;
+ }
+ .andes-carousel__slide img{
+  width:min(calc(var(--shell) - 1rem - 2px),calc(var(--photo-ratio,1.333333) * min(62svh,28rem)));height:auto;
+  max-width:calc(var(--shell) - 1rem - 2px);
+  max-height:min(62svh,28rem);
+  object-fit:contain;object-position:center;
+ }
+ .andes-carousel__slide figcaption{width:100%;text-align:center;padding-top:.75rem}
+ .andes-carousel__enlarge{right:.9rem;bottom:.9rem}
+}
+@media(max-width:760px) and (prefers-reduced-motion:reduce){
+ .andes-carousel__track{transition:none}
+}

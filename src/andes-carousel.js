@@ -6,11 +6,17 @@ document.querySelectorAll('[data-andes-carousel]').forEach(carousel=>{
  const next=carousel.querySelector('[data-andes-next]');
  const counter=carousel.querySelector('[data-andes-count]');
  if(slides.length<2)return;
+ const mobile=window.matchMedia('(max-width: 760px)');
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
  let active=0,frame=0;
+ const syncHeight=()=>{
+  if(mobile.matches) track.style.height=Math.ceil(slides[active].getBoundingClientRect().height)+'px';
+  else track.style.removeProperty('height');
+ };
  const sync=()=>{
   frame=0;
   active=Math.max(0,Math.min(slides.length-1,Math.round(track.scrollLeft/track.clientWidth)));
+  syncHeight();
   prev.disabled=active===0;
   next.disabled=active===slides.length-1;
   counter.textContent=String(active+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
@@ -37,5 +43,7 @@ document.querySelectorAll('[data-andes-carousel]').forEach(carousel=>{
    sync();
   }).observe(track);
  }
+ slides.forEach(slide=>slide.querySelector('img').addEventListener('load',syncHeight));
+ mobile.addEventListener('change',()=>requestAnimationFrame(sync));
  sync();
 });
