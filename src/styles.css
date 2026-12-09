@@ -1428,3 +1428,162 @@ body[data-page="destination-andes"] #story{scroll-margin-top:calc(var(--header-h
 @media(max-width:760px) and (prefers-reduced-motion:reduce){
  .andes-carousel__track{transition:none}
 }
+
+/* Final mobile pass: tidy rhythm, consistent photo frames, and touch scroll scenes. */
+@media (max-width: 760px) {
+  .section { padding-block: clamp(3.25rem, 8.5vw, 4rem); }
+  .section-heading { margin-bottom: 2rem; }
+  .intro-grid { gap: clamp(2rem, 7vw, 2.75rem); }
+  .intro-image { width: 100%; max-width: 100%; margin-inline: 0; }
+  .intro-image > span { right: .5rem; bottom: 1.75rem; }
+
+  .destination-grid { gap: 1rem; }
+  .destination-tile,
+  .destination-tile:nth-child(even) {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    justify-self: stretch;
+    translate: 0 0;
+  }
+  .destination-tile--1,
+  .destination-tile--4 { grid-column: auto; grid-row: auto; }
+  .destination-tile img {
+    object-position: var(--mobile-media-position, var(--media-position, 50% 50%));
+  }
+
+  .gallery-grid { grid-auto-rows: auto; gap: .85rem; }
+  .gallery-grid--villa { grid-auto-rows: auto; }
+  .gallery-item,
+  .gallery-grid--villa .gallery-item:nth-child(n) {
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+  .gallery-item--1 { grid-row: auto; }
+  .gallery-item--4 { grid-column: auto; height: auto; }
+  .gallery-item img {
+    object-position: var(--mobile-media-position, var(--media-position, 50% 50%));
+  }
+
+  .about-hero__image { max-width: 100%; margin-top: 1.5rem; }
+  .about-hero__image::after { inset: -.7rem .7rem .7rem -.7rem; }
+  .about-hero__image span { right: .5rem; bottom: 1.25rem; }
+  .about-visual-story__grid {
+    grid-template-rows: auto auto;
+    gap: .75rem;
+  }
+  .about-photo { aspect-ratio: 4 / 3; }
+  .about-photo--culture { grid-row: auto; }
+
+  .experience-collage { grid-template-rows: auto auto auto; gap: .85rem; }
+  .experience-collage__large,
+  .experience-collage__small { min-height: 0; aspect-ratio: 4 / 3; }
+  .experience-collage img {
+    object-position: var(--mobile-media-position, var(--media-position, 50% 50%));
+  }
+
+  .villa-landscape__image img,
+  .villa-feature__media img {
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+    object-position: var(--mobile-media-position, var(--media-position, 50% 50%));
+  }
+
+  .journey-image img,
+  .world-panel img,
+  .page-hero__media img,
+  .atlas-row__image img,
+  .memory-section > img {
+    object-position: var(--mobile-media-position, var(--media-position, 50% 50%));
+  }
+  .worlds-section { padding-block: 4rem 3rem; }
+  .worlds-track { min-height: 0; height: min(66svh, 34rem); }
+  .world-panel { min-height: 0; }
+  .world-panel__meta { gap: .5rem; font-size: .56rem; letter-spacing: .1em; }
+  .expedition-section,
+  .intent-section { padding-block: clamp(3.25rem, 8.5vw, 4rem); }
+  .expedition-section h2,
+  .intent-section h2 { margin-bottom: 2.25rem; }
+  .memory-section { min-height: 30rem; }
+  .memory-section blockquote { padding: 1.25rem; }
+  .memory-section blockquote p {
+    margin-block: 1rem;
+    font-size: clamp(2.25rem, 8vw, 3.5rem);
+  }
+  .journey-close { min-height: 70svh; }
+  .journey-close h2 {
+    margin: 1rem 0 1.75rem;
+    font-size: clamp(3rem, 12vw, 4.5rem);
+  }
+
+  .journey-copy {
+    left: max(var(--gutter), env(safe-area-inset-left));
+    right: max(var(--gutter), env(safe-area-inset-right));
+    bottom: calc(18% + env(safe-area-inset-bottom));
+  }
+  .journey-copy .eyebrow { font-size: .64rem; letter-spacing: .12em; }
+  .journey-copy h1 {
+    max-width: 10ch;
+    margin: .8rem 0 1rem;
+    font-size: clamp(2.8rem, 12.8vw, 4.35rem);
+    line-height: .88;
+  }
+  .journey-copy h1 em { margin-left: .1rem; }
+  .journey-copy > p {
+    max-width: 34ch;
+    font-size: clamp(.9rem, 3.9vw, .98rem);
+    line-height: 1.5;
+  }
+  .journey-actions {
+    width: min(100%, 25rem);
+    margin-top: 1.1rem;
+    gap: .7rem;
+  }
+  .journey-actions .button {
+    width: 100%;
+    min-height: 3.1rem;
+    justify-content: space-between;
+    padding-inline: 1rem;
+    white-space: normal;
+  }
+  .journey-actions .text-link { min-height: 2.45rem; padding-block: .25rem; }
+  .journey-route { bottom: 8%; height: 3.5rem; }
+  .journey-caption {
+    bottom: calc(.8rem + env(safe-area-inset-bottom));
+    font-size: .56rem;
+    letter-spacing: .1em;
+  }
+}
+
+@media (max-width: 430px) {
+  .journey-copy h1 { font-size: clamp(2.7rem, 12.4vw, 3.4rem); }
+  .gallery-grid--villa { align-items: start; }
+  .gallery-grid--villa .gallery-item:nth-child(n) {
+    flex: 0 0 82vw;
+    min-width: 0;
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+  .gallery-grid--villa .gallery-item:nth-child(2n) { flex-basis: 74vw; }
+}
+
+@media (max-width: 760px) and (max-height: 560px) {
+  .journey-copy { bottom: calc(15% + env(safe-area-inset-bottom)); }
+  .journey-copy h1 {
+    margin: .45rem 0 .65rem;
+    font-size: clamp(2.25rem, 7.2vw, 3.1rem);
+  }
+  .journey-copy > p { font-size: .84rem; line-height: 1.35; }
+  .journey-actions { margin-top: .7rem; gap: .4rem; }
+  .journey-actions .button { min-height: 2.7rem; }
+}
+
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .journey-hero { height: 205dvh; min-height: 0; }
+  .journey-stage { position: sticky; top: 0; height: 100dvh; min-height: 0; }
+}
+
+@media (pointer: coarse) and (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  [data-parallax-media] { transform: translate3d(0, var(--parallax-y, 0), 0); }
+}
