@@ -4,11 +4,12 @@ import { promisify } from "node:util";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { destinations, pages, site, villa } from "./content.mjs";
+import { renderAndesPrograms, renderAndesIntro } from "./andes.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const src = join(root, "src");
 const dist = join(root, "dist");
-const assetVersion = "20261208-andes-gallery-photos3";
+const assetVersion = "20261208-andes-editorial-v1";
 const fullContent = JSON.parse(await readFile(join(src, "full-content.json"), "utf8"));
 const fullContentEs = JSON.parse(await readFile(join(src, "full-content-es.json"), "utf8"));
 
@@ -106,24 +107,7 @@ function sourceSlice(source, startMarker, endMarker) {
 }
 
 function andesPrograms(locale = "en") {
-  const es = locale === "es";
-  const source = sourceText(locale, "Ecuadorian Andes") || sourceText("en", "Ecuadorian Andes");
-  const intro = sourceSlice(source, "About the Andean region", "Day Tours from Quito");
-  const quito = sourceSlice(source, "Quito: World Heritage Site", "Experience Ecuador's Colorful Markets");
-  const markets = sourceSlice(source, "Experience Ecuador's Colorful Markets", "Adventure in the Heart of Ecuador: Baños");
-  const banos = sourceSlice(source, "Adventure in the Heart of Ecuador: Baños", "Haciendas Tour");
-  const haciendas = sourceSlice(source, "Haciendas Tour", "Fascinating Cuenca and its Surroundings");
-  const cuenca = sourceSlice(source, "Fascinating Cuenca and its Surroundings", "Ecuador : Land of Sun");
-  const nonoHref = localizedPath("/villa-doris/", locale);
-  const categories = [
-    { id:"nono", number:"01", title:es?"Nono y el bosque nublado":"Nono & the Cloud Forest", content:`<p>${es?"Conoce Villa Doris, una propiedad de Inca Holidays en Nono, y explora la Ruta del Colibrí.":"Discover Villa Doris, an Inca Holidays property in Nono, and explore the Eco-route of the Hummingbird."}</p><a class="text-link" href="${nonoHref}">${es?"Conocer Villa Doris y sus programas":"Explore Villa Doris and its programs"} ${icon("arrow")}</a>` },
-    { id:"day-tours", number:"02", title:es?"Excursiones de un día desde Quito":"Day Tours from Quito", content:`${sourceMarkdownHtml(quito)}${sourceMarkdownHtml(markets)}` },
-    { id:"multi-day", number:"03", title:es?"Experiencias de varios días":"Multi-Day Experiences", content:`${sourceMarkdownHtml(banos)}${sourceMarkdownHtml(haciendas)}` },
-    { id:"cuenca", number:"04", title:es?"Cuenca y sus alrededores":"Fascinating Cuenca and its Surroundings", content:sourceMarkdownHtml(cuenca) },
-    { id:"historic-haciendas", number:"05", title:es?"Haciendas históricas":"Historic Haciendas", content:`<p>${es?"El recorrido de 8 días por haciendas históricas está incluido en Experiencias de varios días.":"The 8-day Historic Haciendas itinerary appears under Multi-Day Experiences."}</p><a class="text-link" href="#multi-day">${es?"Ver itinerario de haciendas":"View the Haciendas itinerary"} ${icon("arrow")}</a>` }
-  ];
-  const sunPending = /Ecuador\s*:\s*Land of Sun/i.test(source);
-  return `<section class="andes-programs section" id="andes-programs"><div class="shell"><div class="section-heading"><span class="eyebrow">${es?"Encuentra tu experiencia":"Find your experience"}</span><h2>${es?"Cinco formas de descubrir los Andes.":"Five ways to discover the Andes."}</h2><p>${es?"Explora una salida de un día, una estancia en Nono o una ruta de varios días.":"Choose a day tour, a stay in Nono or a multi-day journey."}</p></div><nav class="andes-program-nav" aria-label="${es?"Experiencias andinas":"Andean experiences"}">${categories.map(c=>`<a href="#${c.id}">${c.title} ${icon("arrow")}</a>`).join("")}</nav><div class="andes-program-list">${categories.map(c=>`<section class="andes-program" id="${c.id}"><div class="andes-program__heading"><span>${c.number}</span><h3>${c.title}</h3></div><div class="andes-program__content">${c.content}</div></section>`).join("")}</div>${sunPending?`<p class="content-pending"><strong>${es?"Ecuador: Land of Sun · 11 días / 10 noches":"Ecuador: Land of Sun · 11 days / 10 nights"}</strong> — ${es?"Itinerario pendiente de recibir; no se publica una página incompleta.":"Itinerary details are pending; no incomplete tour page is published."}</p>`:""}</div></section>`;
+  return renderAndesPrograms(locale, sourceText(locale, "Ecuadorian Andes"));
 }
 
 const escapeHtml = (value = "") => String(value)
@@ -216,7 +200,7 @@ function footer(locale = "es") {
         <h3>Explore</h3>
         ${destinations.map(d => `<a href="${localizedPath(`/destinations/${d.slug}/`, locale)}">${d.name}</a>`).join("")}
         <a href="${localizedPath("/yacht-anahi/", locale)}">Yacht Anahi</a>
-        <a href="${localizedPath("/endemic/", locale)}">Endemic</a>
+        <a href="${localizedPath("/yacht-endemic/", locale)}">Endemic</a>
         <a href="${localizedPath("/naturalist-expedition/", locale)}">Naturalist Expedition</a>
         <a href="${localizedPath("/darwins-steps/", locale)}">Darwin's Steps</a>
         <a href="${localizedPath("/villa-doris/", locale)}">Villa Doris</a>
@@ -540,7 +524,7 @@ function endemicFeature(locale = "en") {
   ];
   const programTitle = `Off The Beaten Path Expedition · ${es ? "8 días / 7 noches" : "8 days / 7 nights"}`;
   const programQuery = encodeURIComponent(`Off The Beaten Path Expedition · 8 days / 7 nights`);
-  return `<a class="anahi-feature endemic-feature cruise-cover reveal" href="${localizedPath("/endemic/", locale)}"><div class="anahi-feature__image"><img src="/assets/images/endemic-exterior.jpg" alt="${es ? "Endemic navegando al atardecer por Galápagos" : "Endemic sailing through the Galápagos at sunset"}" loading="lazy" decoding="async"></div><div class="anahi-feature__copy"><span class="eyebrow">${es ? "Crucero · 8 días / 7 noches" : "Cruise · 8 days / 7 nights"}</span><h2>Endemic</h2><h3>${programTitle}</h3><p>${es ? "Una expedición de ocho días entre islas, con suites luminosas, espacios abiertos y actividades para descubrir la fauna de Galápagos por tierra y mar." : "An eight-day island-hopping expedition, with light-filled suites, open-air spaces and activities to discover Galápagos wildlife by land and sea."}</p><span class="text-link">${es ? "Conocer el yate" : "Discover the yacht"} ${icon("arrow")}</span></div></a><div class="cruise-program endemic-program"><span class="lodge-section-label">${es ? "Programa del crucero" : "Cruise program"}</span><h3>${programTitle}</h3><details class="cruise-itinerary"><summary>${es ? "Ver itinerario completo" : "View full itinerary"}</summary><ol>${days.map(([day, summary]) => `<li><strong>${day}</strong> ${summary}</li>`).join("")}</ol></details><a class="text-link" href="${localizedPath("/plan-your-trip/", locale)}?destination=galapagos&amp;program=${programQuery}">${es ? "Consultar este programa" : "Ask about this program"} ${icon("arrow")}</a></div>`;
+  return `<a class="anahi-feature endemic-feature cruise-cover reveal" href="${localizedPath("/yacht-endemic/", locale)}"><div class="anahi-feature__image"><img src="/assets/images/endemic-exterior.jpg" alt="${es ? "Endemic navegando al atardecer por Galápagos" : "Endemic sailing through the Galápagos at sunset"}" loading="lazy" decoding="async"></div><div class="anahi-feature__copy"><span class="eyebrow">${es ? "Crucero · 8 días / 7 noches" : "Cruise · 8 days / 7 nights"}</span><h2>Endemic</h2><h3>${programTitle}</h3><p>${es ? "Una expedición de ocho días entre islas, con suites luminosas, espacios abiertos y actividades para descubrir la fauna de Galápagos por tierra y mar." : "An eight-day island-hopping expedition, with light-filled suites, open-air spaces and activities to discover Galápagos wildlife by land and sea."}</p><span class="text-link">${es ? "Conocer el yate" : "Discover the yacht"} ${icon("arrow")}</span></div></a><div class="cruise-program endemic-program"><span class="lodge-section-label">${es ? "Programa del crucero" : "Cruise program"}</span><h3>${programTitle}</h3><details class="cruise-itinerary"><summary>${es ? "Ver itinerario completo" : "View full itinerary"}</summary><ol>${days.map(([day, summary]) => `<li><strong>${day}</strong> ${summary}</li>`).join("")}</ol></details><a class="text-link" href="${localizedPath("/plan-your-trip/", locale)}?destination=galapagos&amp;program=${programQuery}">${es ? "Consultar este programa" : "Ask about this program"} ${icon("arrow")}</a></div>`;
 }
 function endemicYachtPage(locale = "en") {
   const es = locale === "es";
@@ -668,14 +652,14 @@ function destinationPage(d, locale = "en") {
       <div class="shell story-grid story-grid--destination">
         <div class="story-index reveal"><span>${d.number}</span><div></div><small>${d.name}</small></div>
         <div class="story-lead reveal"><span class="eyebrow">${es ? "La experiencia" : "The experience"}</span><h2>${d.slug === "galapagos" ? (es ? "Elige dónde alojarte y cómo moverte." : "Choose where to stay and how to travel.") : d.intro}</h2></div>
-        <div class="story-detail reveal"><p>${d.slug === "galapagos" ? (es ? "En crucero, duermes a bordo y navegas entre islas. En tour terrestre, te alojas en una isla y haces excursiones guiadas durante el día." : "On a cruise, sleep on board and travel between islands by sea. On a land tour, stay on an island and take guided day excursions.") : d.detail}</p>${d.slug === "galapagos" ? "" : `<a class="text-link" href="/plan-your-trip/?destination=${d.slug}">${es ? "Planifica tu viaje" : "Plan your trip"} ${icon("arrow")}</a>`}</div>
+        <div class="story-detail reveal">${d.slug === "andes" ? renderAndesIntro(locale, sourceText(locale, "Ecuadorian Andes")) : `<p>${d.slug === "galapagos" ? (es ? "En crucero, duermes a bordo y navegas entre islas. En tour terrestre, te alojas en una isla y haces excursiones guiadas durante el día." : "On a cruise, sleep on board and travel between islands by sea. On a land tour, stay on an island and take guided day excursions.") : d.detail}</p>`}${d.slug === "galapagos" ? "" : `<a class="text-link" href="/plan-your-trip/?destination=${d.slug}">${es ? "Planifica tu viaje" : "Plan your trip"} ${icon("arrow")}</a>`}</div>
         <figure class="story-visual reveal"><img src="/assets/images/${(d.storyImage || d.gallery[0])[0]}" alt="${escapeHtml((d.storyImage || d.gallery[0])[1])}" loading="lazy" decoding="async"></figure>
       </div>
     </section>
     ${d.slug === "amazon" ? amazonLodges(locale) : d.slug === "galapagos" ? `${galapagosCruise(locale)}<section id="land-tours" class="galapagos-program-group section section--muted"><div class="shell"><div class="section-heading"><span class="eyebrow">${es ? "Tours terrestres · alojamiento en tierra" : "Land-based tours · accommodation on land"}</span><h2>${es ? "Duerme en tierra. Explora las islas de día." : "Stay on land. Explore the islands by day."}</h2><p>${es ? "Estas opciones tienen alojamiento en una isla y excursiones guiadas; no son cruceros." : "These options include accommodation on an island and guided excursions; they are not cruises."}</p></div>${naturalistFeature(locale)}${darwinsStepsFeature(locale)}</div></section>` : ""}
     ${["nono", "andes"].includes(d.slug) ? `<section class="nono-stay-link section section--muted"><div class="shell"><div><span class="eyebrow">${es ? "Alojamiento en Nono" : "Stay in Nono"}</span><h2>${es ? "Conoce Villa Doris." : "Meet Villa Doris."}</h2><p>${es ? "Descubre la casa, sus habitaciones y jardines antes de planificar tu estancia." : "Explore the house, rooms and gardens as you plan your stay."}</p><a class="text-link" href="${localizedPath("/villa-doris/", locale)}">${es ? "Conoce Villa Doris" : "Discover Villa Doris"} ${icon("arrow")}</a></div></div></section>` : ""}
     <!--full-copy-->
-${d.slug === "galapagos" ? "" : `    <section class="gallery-section section">
+${["galapagos", "andes"].includes(d.slug) ? "" : `    <section class="gallery-section section">
       <div class="shell section-heading"><span class="eyebrow reveal">A sense of place</span><h2 class="reveal">Look closer.</h2></div>
       <div class="shell">${gallery(d.gallery, "", d.slug === "andes" ? (es ? ["Centro histórico de Quito", "Quito al anochecer", "Cúpulas de Cuenca al atardecer", "La catedral y los tejados de Cuenca", "La ruta de las cascadas en Baños", "Volcanes y paisajes de altura", "Productos frescos del mercado", "Sabores locales", "Artesanías y tejidos andinos", "La Mitad del Mundo, cerca de Quito", "Basílica de Baños", "Patio de hacienda", "Interior de una hacienda histórica", "Jardines y caballos", "Interior barroco de iglesia", "Cumbre nevada al atardecer", "Llamas de altura", "Retrato andino", "Nubes sobre los Andes", "Caminata por el bosque", "Laguna de cráter", "Lana y fibras naturales", "Música y artesanías", "Habitación de hacienda", "Comedor de hacienda", "Patio de hacienda azul", "Camino andino de piedra"] : ["Quito’s historic center", "Quito after dark", "Cuenca’s domes at sunset", "Cuenca Cathedral and rooftops", "Waterfall route in Baños", "Volcanoes and highland scenery", "Fresh market produce", "Local flavors", "Andean crafts and textiles", "The Equator near Quito", "Baños Basilica", "Hacienda courtyard", "Inside a historic hacienda", "Hacienda gardens and horses", "Baroque church interior", "Snowy peak at sunset", "Highland llamas", "Andean portrait", "Clouds over the Andes", "A walk through the forest", "Highland crater lake", "Wool and natural fibers", "Music and crafts", "Hacienda guest room", "Hacienda dining room", "Blue hacienda courtyard", "An Andean stone path"]) : [], locale)}</div>
     </section>
@@ -995,7 +979,7 @@ const spanishMeta = {
 
 // The supplied English copy is preserved in full, including every day of each itinerary.
 function completeCopy(pageKey, locale) {
-  if (["destination-amazon", "destination-galapagos"].includes(pageKey)) return "";
+  if (["destination-amazon", "destination-galapagos", "destination-andes"].includes(pageKey)) return "";
   const sets = {
     home: [["Home y About us", "Our story", "Nuestra historia"]],
     about: [["Home y About us", "Our story and values", "Nuestra historia y valores"], ["Sustainability", "Sustainability", "Sostenibilidad"]],
@@ -1094,6 +1078,7 @@ function baseHtml({ pageKey, title, description, path, main, image = "/assets/im
   <link rel="stylesheet" href="/assets/styles.css?v=${assetVersion}">
   <script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll("<", "\\u003c")}</script>
   <script src="/assets/app.js?v=${assetVersion}" type="module"></script>
+  ${pageKey === "destination-andes" ? `<script src="/assets/andes-carousel.js?v=${assetVersion}" type="module"></script>` : ""}
 </head>
 <body data-page="${pageKey}" data-locale="${locale}">
   ${nav(pageKey, locale)}
@@ -1141,124 +1126,13 @@ if (!hasBuiltAssets) {
   await mkdir(join(dist, "assets"), { recursive: true });
   await copyTree(join(src, "assets"), join(dist, "assets"));
   await copyTree(join(root, "assets", "images"), join(dist, "assets", "images"));
-const andesPhotoCopies = [
-  [
-    "Day Tours Quito_ World heritage(1).jpg",
-    "andes-quito-historic-center.jpg"
-  ],
-  [
-    "Day Tours Quito_ World heritage.jpg",
-    "andes-quito-night.jpg"
-  ],
-  [
-    "Fascinating Cuenca.jpg",
-    "andes-cuenca-sunset.jpg"
-  ],
-  [
-    "Fascinating Cuenca-Exploring cuencaJPG.jpg",
-    "andes-cuenca-rooftops.jpg"
-  ],
-  [
-    "adventure in the heart Baños.jpg",
-    "andes-banos-waterfall.jpg"
-  ],
-  [
-    "day tour experience colorful market.PNG",
-    "andes-highland-volcano.png"
-  ],
-  [
-    "day tour experience colorful market.jpg",
-    "andes-market-produce.jpg"
-  ],
-  [
-    "day tour experience colorful market(1).jpg",
-    "andes-market-local-flavors.jpg"
-  ],
-  [
-    "day tour experience colorful market .jpg",
-    "andes-market-crafts.jpg"
-  ],
-  [
-    "Day Tours Quito_ World heritage(2).jpg",
-    "andes-quito-equator.jpg"
-  ],
-  [
-    "adventure in the heart.WEBP",
-    "andes-banos-basilica.webp"
-  ],
-  [
-    "adventure in the heart of ecuador(1).WEBP",
-    "andes-hacienda-courtyard.webp"
-  ],
-  [
-    "hacienda(2).jpeg",
-    "andes-hacienda-interior.jpg"
-  ],
-  [
-    "hacienda.WEBP",
-    "andes-hacienda-horses.webp"
-  ],
-  [
-    "Day Tours Quito_ World heritage(3).jpg",
-    "andes-quito-baroque-interior.jpg"
-  ],
-  [
-    "Ecuador land of sun(1).jpg",
-    "andes-volcano-sunset.jpg"
-  ],
-  [
-    "Ecuador land of sun(2).JPG",
-    "andes-llamas.jpg"
-  ],
-  [
-    "Ecuador land of sun(3).jpg",
-    "andes-local-portrait.jpg"
-  ],
-  [
-    "Ecuador land of sun(4).jpg",
-    "andes-cloud-mountains.jpg"
-  ],
-  [
-    "Ecuador land of sun.jpg",
-    "andes-cloud-forest-hike.jpg"
-  ],
-  [
-    "Haciendas tour.jpg",
-    "andes-crater-lake.jpg"
-  ],
-  [
-    "day tour experience colorful markets.jpg",
-    "andes-market-wool.jpg"
-  ],
-  [
-    "day tour experience colorful markets(1).jpg",
-    "andes-market-music.jpg"
-  ],
-  [
-    "hacienda .jpeg",
-    "andes-hacienda-bedroom.jpg"
-  ],
-  [
-    "hacienda(2).WEBP",
-    "andes-hacienda-dining-room.webp"
-  ],
-  [
-    "hacienda(3).jpeg",
-    "andes-hacienda-courtyard-blue.jpg"
-  ],
-  [
-    "Fascinating Cuenca- Inca Trail.JPG",
-    "andes-inca-trail.jpg"
-  ]
-];
-for (const [source, target] of andesPhotoCopies) {
-  await copyFile(join(root, source), join(dist, "assets", "images", target));
-}
+  await execFile(process.env.INCA_IMAGE_PYTHON || "python3", [join(src, "optimize-andes-photos.py"), root, join(dist, "assets", "images")]);
 
 }
 await mkdir(join(dist, "assets"), { recursive: true });
 await copyFile(join(src, "styles.css"), join(dist, "assets", "styles.css"));
 await copyFile(join(src, "app.js"), join(dist, "assets", "app.js"));
+await copyFile(join(src, "andes-carousel.js"), join(dist, "assets", "andes-carousel.js"));
 await copyTree(join(root, ".openai"), join(dist, ".openai"));
 await mkdir(join(dist, "en"), { recursive: true });
 

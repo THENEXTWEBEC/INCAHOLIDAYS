@@ -59,34 +59,167 @@ export const destinations = [
       ["Local cultures", "Create respectful encounters that connect landscape with the people who live there."]
     ],
     gallery: [
-      ["andes-quito-historic-center.jpg", "Historic architecture in Quito beneath a blue sky", "Arquitectura histórica de Quito bajo el cielo azul"],
-      ["andes-quito-night.jpg", "An illuminated church in a Quito plaza at night", "Iglesia iluminada en una plaza de Quito por la noche"],
-      ["andes-cuenca-sunset.jpg", "Blue domes of Cuenca Cathedral at sunset", "Cúpulas azules de la catedral de Cuenca al atardecer"],
-      ["andes-cuenca-rooftops.jpg", "Elevated view over Cuenca Cathedral and city rooftops", "Vista elevada de la catedral y los tejados de Cuenca"],
-      ["andes-banos-waterfall.jpg", "Andean waterfall beside a path through lush vegetation", "Cascada andina junto a un sendero entre vegetación"],
-      ["andes-highland-volcano.png", "Snow-capped volcano above a rural highland landscape", "Volcán nevado sobre un paisaje rural de altura"],
-      ["andes-market-produce.jpg", "Market stall with fresh fruit and vegetables", "Puesto de mercado con frutas y verduras frescas"],
-      ["andes-market-local-flavors.jpg", "Local foods wrapped in leaves at a market", "Productos locales envueltos en hojas en un mercado"],
-      ["andes-market-crafts.jpg", "Market stall displaying colorful woven goods and crafts", "Puesto de mercado con tejidos, bolsos y artesanías coloridas"],
-      ["andes-quito-equator.jpg", "Monument at the Equator near Quito", "Monumento de la Mitad del Mundo cerca de Quito"],
-      ["andes-banos-basilica.webp", "Basilica of Baños beneath the Tungurahua highlands", "Basílica de Baños al pie de los Andes de Tungurahua"],
-      ["andes-hacienda-courtyard.webp", "Warmly lit courtyard of a traditional hacienda", "Patio iluminado de una hacienda tradicional"],
-      ["andes-hacienda-interior.jpg", "Historic hacienda corridor with traditional furnishings", "Pasillo de hacienda histórica con mobiliario tradicional"],
-      ["andes-hacienda-horses.webp", "Horses in the garden courtyard of a highland hacienda", "Caballos en el patio ajardinado de una hacienda andina"],
-      ["andes-quito-baroque-interior.jpg", "Baroque gilded church interior in Quito", "Interior barroco dorado de una iglesia en Quito"],
-      ["andes-volcano-sunset.jpg", "Snowy Andean peak glowing at sunset", "Cumbre andina nevada iluminada al atardecer"],
-      ["andes-llamas.jpg", "Llamas standing together in a highland woodland", "Llamas juntas en un bosque de altura"],
-      ["andes-local-portrait.jpg", "Andean woman in traditional clothing", "Mujer andina con vestimenta tradicional"],
-      ["andes-cloud-mountains.jpg", "Clouds drifting across a green Andean valley", "Nubes sobre un valle verde de los Andes"],
-      ["andes-cloud-forest-hike.jpg", "Travelers walking a forest trail", "Viajeros recorriendo un sendero de bosque"],
-      ["andes-crater-lake.jpg", "Highland crater lake surrounded by volcanic slopes", "Laguna de cráter rodeada de laderas volcánicas"],
-      ["andes-market-wool.jpg", "Artisan working with wool and natural fibers at a market", "Artesana trabajando con lana y fibras naturales en un mercado"],
-      ["andes-market-music.jpg", "Local musicians and crafts in an Andean market", "Músicos locales y artesanías en un mercado andino"],
-      ["andes-hacienda-bedroom.jpg", "Traditional hacienda guest room with a fireplace", "Habitación de hacienda tradicional con chimenea"],
-      ["andes-hacienda-dining-room.webp", "Dining room inside a historic hacienda", "Comedor en el interior de una hacienda histórica"],
-      ["andes-hacienda-courtyard-blue.jpg", "Blue-walled hacienda courtyard beneath a mountain peak", "Patio de hacienda con muros azules bajo una montaña"],
-      ["andes-inca-trail.jpg", "Stone path through an Andean landscape", "Camino de piedra en un paisaje andino"]
-    ],
+      [
+            "andes-quito-historic-center.webp",
+            "Quito’s historic center",
+            "Centro histórico de Quito"
+      ],
+      [
+            "andes-quito-baroque-interior.webp",
+            "Gilded Baroque church interior",
+            "Interior barroco dorado de una iglesia"
+      ],
+      [
+            "andes-quito-equator.webp",
+            "At the equatorial line",
+            "En la línea ecuatorial"
+      ],
+      [
+            "andes-quito-night.webp",
+            "Quito after dark",
+            "Quito al anochecer"
+      ],
+      [
+            "andes-cuenca-sunset.webp",
+            "Cuenca’s domes at sunset",
+            "Cúpulas de Cuenca al atardecer"
+      ],
+      [
+            "andes-cuenca-rooftops.webp",
+            "Cuenca from above",
+            "Cuenca desde las alturas"
+      ],
+      [
+            "andes-cuenca-cathedral.webp",
+            "The New Cathedral of Cuenca",
+            "La Catedral Nueva de Cuenca"
+      ],
+      [
+            "andes-cuenca-architecture.webp",
+            "Historic architecture in Cuenca",
+            "Arquitectura histórica de Cuenca"
+      ],
+      [
+            "andes-banos-waterfall.webp",
+            "Along the waterfall route",
+            "Por la ruta de las cascadas"
+      ],
+      [
+            "andes-banos-adventure.webp",
+            "Paths beside the falls",
+            "Senderos junto a las cascadas"
+      ],
+      [
+            "andes-banos-basilica.webp",
+            "The Basilica of Baños",
+            "La basílica de Baños"
+      ],
+      [
+            "andes-banos-volcano.webp",
+            "Volcanic scenery around Baños",
+            "Paisajes volcánicos alrededor de Baños"
+      ],
+      [
+            "andes-banos-courtyard.webp",
+            "A quiet courtyard in Baños",
+            "Un tranquilo patio en Baños"
+      ],
+      [
+            "andes-market-crafts.webp",
+            "Andean textiles and crafts",
+            "Tejidos y artesanías andinas"
+      ],
+      [
+            "andes-market-produce.webp",
+            "Fresh produce at the market",
+            "Productos frescos del mercado"
+      ],
+      [
+            "andes-market-local-flavors.webp",
+            "Local flavors and traditions",
+            "Sabores y tradiciones locales"
+      ],
+      [
+            "andes-market-wool.webp",
+            "Wool and natural fibers",
+            "Lana y fibras naturales"
+      ],
+      [
+            "andes-market-music.webp",
+            "Music and craftsmanship",
+            "Música y artesanía"
+      ],
+      [
+            "andes-volcano-sunset.webp",
+            "An Andean peak at sunset",
+            "Una cumbre andina al atardecer"
+      ],
+      [
+            "andes-cloud-mountains.webp",
+            "Clouds over the highlands",
+            "Nubes sobre las tierras altas"
+      ],
+      [
+            "andes-cloud-forest-hike.webp",
+            "Exploring the cloud forest",
+            "Explorando el bosque nublado"
+      ],
+      [
+            "andes-llamas.webp",
+            "Llamas in the highlands",
+            "Llamas en las tierras altas"
+      ],
+      [
+            "andes-local-portrait.webp",
+            "Andean clothing and traditions",
+            "Vestimenta y tradiciones andinas"
+      ],
+      [
+            "andes-ingapirca.webp",
+            "The archaeological complex of Ingapirca",
+            "El complejo arqueológico de Ingapirca"
+      ],
+      [
+            "andes-cuenca-el-cajas.webp",
+            "Lakes and páramo in El Cajas",
+            "Lagunas y páramo en El Cajas"
+      ],
+      [
+            "andes-hacienda-courtyard-blue.webp",
+            "A colorful highland hacienda",
+            "Una colorida hacienda andina"
+      ],
+      [
+            "andes-hacienda-bedroom.webp",
+            "A traditional hacienda guest room",
+            "Una habitación de hacienda tradicional"
+      ],
+      [
+            "andes-hacienda-dining-room.webp",
+            "The hacienda dining room",
+            "El comedor de la hacienda"
+      ],
+      [
+            "andes-hacienda-interior.webp",
+            "Inside a historic hacienda",
+            "Interior de una hacienda histórica"
+      ],
+      [
+            "andes-hacienda-horses.webp",
+            "Horses and hacienda gardens",
+            "Caballos y jardines de hacienda"
+      ],
+      [
+            "andes-crater-lake.webp",
+            "A highland crater lake",
+            "Una laguna de cráter andina"
+      ],
+      [
+            "andes-highland-volcano.webp",
+            "Volcanoes along the Andean route",
+            "Volcanes de la ruta andina"
+      ]
+],
     credit: "Hero photograph: Andres Medina / Unsplash"
   },
   {
