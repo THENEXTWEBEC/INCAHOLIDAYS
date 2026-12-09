@@ -1402,31 +1402,26 @@ body[data-page="destination-andes"] .story-visual img{
 
 body[data-page="destination-andes"] #story{scroll-margin-top:calc(var(--header-height) + 1.25rem)}
 
-/* Mobile photo mounts follow the photograph, without wide bands inside the border. */
+/* Fixed photo stages prevent page jumps between landscape and portrait slides.
+   The colored mount follows the complete image inside the stable stage. */
 .andes-carousel__enlarge svg{width:1rem;height:1rem}
 .andes-chapter__heading>a svg{width:1.15rem;height:1.15rem}
 .andes-market__plus svg{display:block;width:1.2rem;height:1.2rem}
 .worlds-arrows button svg{width:1.2rem;height:1.2rem}
 .worlds-arrows button:first-child svg{transform:rotate(180deg)}
 .full-copy__section summary>span svg{display:block;width:1rem;height:1rem}
+.andes-carousel{--photo-stage:clamp(20rem,36vw,32rem)}
+.andes-carousel__track{position:relative;align-items:stretch;overflow-y:hidden;overflow-anchor:none;touch-action:pan-x pan-y pinch-zoom}
+.andes-carousel__slide{display:grid;grid-template-rows:var(--photo-stage) 3.5rem;align-content:start;flex:0 0 100%;width:100%;max-width:100%;height:auto;align-self:stretch}
+.andes-carousel__slide>button{display:grid;place-items:center;width:100%;height:var(--photo-stage);max-height:none;aspect-ratio:auto;padding:0;border:0;background:transparent;box-shadow:none;border-radius:0}
+.andes-carousel__slide img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;object-position:center;padding:.65rem;border:1px solid var(--andes-frame-edge);background:var(--andes-frame-fill);box-shadow:inset 0 0 0 1px var(--andes-frame-highlight);outline:0;border-radius:3px}
+.andes-carousel__slide figcaption{width:100%;margin:0;padding:.75rem .2rem 0;text-align:center;font-size:.85rem;line-height:1.45}
+.andes-carousel__enlarge{right:.9rem;bottom:.9rem}
+.andes-carousel__controls{padding-top:.25rem}
 @media(max-width:760px){
- .andes-carousel__track{align-items:flex-start;transition:height .2s ease}
- .andes-carousel__slide{display:grid;justify-items:center;align-content:start;align-self:flex-start;height:auto}
- .andes-carousel__slide>button{
-  display:block;width:max-content;max-width:100%;height:auto;aspect-ratio:auto;
-  padding:.5rem;flex:none;
- }
- .andes-carousel__slide img{
-  width:min(calc(var(--shell) - 1rem - 2px),calc(var(--photo-ratio,1.333333) * min(62svh,28rem)));height:auto;
-  max-width:calc(var(--shell) - 1rem - 2px);
-  max-height:min(62svh,28rem);
-  object-fit:contain;object-position:center;
- }
- .andes-carousel__slide figcaption{width:100%;text-align:center;padding-top:.75rem}
- .andes-carousel__enlarge{right:.9rem;bottom:.9rem}
-}
-@media(max-width:760px) and (prefers-reduced-motion:reduce){
- .andes-carousel__track{transition:none}
+ .andes-carousel{--photo-stage:min(112vw,28rem)}
+ .andes-carousel__slide img{padding:.5rem}
+ .andes-carousel__controls button{width:2.8rem;height:2.8rem}
 }
 
 /* Final mobile pass: tidy rhythm, consistent photo frames, and touch scroll scenes. */
@@ -1580,10 +1575,25 @@ body[data-page="destination-andes"] #story{scroll-margin-top:calc(var(--header-h
 }
 
 @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
-  .journey-hero { height: 205dvh; min-height: 0; }
-  .journey-stage { position: sticky; top: 0; height: 100dvh; min-height: 0; }
+  .journey-hero { height: 205svh; min-height: 0; }
+  .journey-stage { position: sticky; top: 0; height: 100svh; min-height: 0; }
 }
 
 @media (pointer: coarse) and (max-width: 760px) and (prefers-reduced-motion: no-preference) {
   [data-parallax-media] { transform: translate3d(0, var(--parallax-y, 0), 0); }
 }
+
+/* Consistent native rails at every mobile breakpoint. */
+.worlds-track{scroll-padding-inline:7vw}
+.world-panel{scroll-snap-align:start;scroll-snap-stop:always}
+@media(max-width:760px){
+ .worlds-track{scroll-padding-inline:var(--gutter)}
+ .world-panel{flex-basis:88vw;scroll-snap-align:start}
+ .gallery-grid--villa{align-items:stretch;scroll-padding-inline:6vw;gap:.85rem}
+ .gallery-grid--villa .gallery-item:nth-child(n){flex:0 0 82vw;min-width:0;height:auto;aspect-ratio:4/3;scroll-snap-align:start;scroll-snap-stop:always}
+ .memory-section>img{object-position:50% 32%;inset:0;width:100%;height:100%;transform:none}
+ .journey-copy h1 span,.journey-copy h1 em{transform:none!important;filter:none!important;opacity:1!important}
+}
+body:has(.lightbox[open]){overflow:hidden}
+.lightbox{overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
+.andes-carousel__track.is-dragging,.gallery-grid--villa.is-dragging{scroll-snap-type:none;scroll-behavior:auto;cursor:grabbing;user-select:none}

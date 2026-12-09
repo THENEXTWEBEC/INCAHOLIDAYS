@@ -139,6 +139,9 @@ photos = [
 ]
 
 for filename, slug in photos:
+    variants = [output / f"andes-{slug}.webp", output / f"andes-{slug}-800.webp"]
+    if all(path.exists() and path.stat().st_mtime >= (root / filename).stat().st_mtime for path in variants):
+        continue
     with Image.open(root / filename) as source:
         image = ImageOps.exif_transpose(source).convert("RGB")
         for width in (1600, 800):

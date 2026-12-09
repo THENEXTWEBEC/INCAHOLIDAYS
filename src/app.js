@@ -126,7 +126,7 @@ if (journey && !reduceMotion) {
     const stageHeight = journey.querySelector(".journey-stage")?.getBoundingClientRect().height || window.innerHeight;
     const progress = clamp01(-bounds.top / Math.max(1, bounds.height - stageHeight));
     const scene = Math.min(3, Math.floor(progress * 4));
-    const blend = progress * 4 - scene;
+    const blend = scene === landscapes.length - 1 ? 0 : progress * 4 - scene;
     if (progress > .02) loadLandscape(scene + 1);
     if (scene > 0) loadLandscape(scene);
     landscapes.forEach((layer, index) => {
@@ -155,7 +155,7 @@ if (journey && !reduceMotion) {
 
 if (worlds && worldTrack) {
   const panels = [...worldTrack.querySelectorAll(".world-panel")];
-  let scheduled = false;
+  let scheduled = false, targetIndex = null, settleWorld;
   const currentIndex = () => {
     const trackCenter = worldTrack.getBoundingClientRect().left + worldTrack.clientWidth / 2;
     return panels.reduce((best, panel, index) => {
@@ -165,22 +165,34 @@ if (worlds && worldTrack) {
     }, 0);
   };
   const goToWorld = index => {
-    const panel = panels[Math.max(0, Math.min(panels.length - 1, index))];
+    targetIndex = Math.max(0, Math.min(panels.length - 1, index));
+    const panel = panels[targetIndex];
     if (!panel) return;
-    worldTrack.scrollTo({ left: panel.offsetLeft - panels[0].offsetLeft, behavior: reduceMotion ? "auto" : "smooth" });
+    worldTrack.scrollTo({ left: panel.offsetLeft - panels[0].offsetLeft, behavior: reduceMotion ? "instant" : "smooth" });
+    schedule();
   };
-  worldPrev?.addEventListener("click", () => goToWorld(currentIndex() - 1));
-  worldNext?.addEventListener("click", () => goToWorld(currentIndex() + 1));
+  worldPrev?.addEventListener("click", () => goToWorld((targetIndex ?? currentIndex()) - 1));
+  worldNext?.addEventListener("click", () => goToWorld((targetIndex ?? currentIndex()) + 1));
   const paintWorlds = () => {
     const index = currentIndex();
     worldProgress?.style.setProperty("--progress", `${(index / Math.max(1, panels.length - 1)) * 100}%`);
     worldProgressBar?.setAttribute("aria-valuenow", String(index + 1));
-    if (worldPrev) worldPrev.disabled = index === 0;
-    if (worldNext) worldNext.disabled = index === panels.length - 1;
+    if (worldPrev) worldPrev.disabled = (targetIndex ?? index) === 0;
+    if (worldNext) worldNext.disabled = (targetIndex ?? index) === panels.length - 1;
     scheduled = false;
   };
   const schedule = () => { if (scheduled) return; scheduled = true; requestAnimationFrame(paintWorlds); };
-  worldTrack.addEventListener("scroll", schedule, { passive: true });
+  worldTrack.addEventListener("scroll", () => {
+    schedule(); clearTimeout(settleWorld);
+    settleWorld = setTimeout(() => {targetIndex = null; schedule();},160);
+  }, { passive: true });
+  worldTrack.addEventListener('scrollend', () => {targetIndex = null; schedule();});
+  worldTrack.tabIndex = 0;
+  worldTrack.addEventListener('keydown', event => {
+    if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+    event.preventDefault();
+    goToWorld(event.key === 'Home' ? 0 : event.key === 'End' ? panels.length-1 : (targetIndex ?? currentIndex())+(event.key === 'ArrowRight'?1:-1));
+  });
   window.addEventListener("resize", schedule, { passive: true });
   let dragStart = null;
   worldTrack.addEventListener("pointerdown", event => {
@@ -269,25 +281,30 @@ const lightboxImage = document.querySelector("[data-lightbox-image]");
 const lightboxCount = document.querySelector("[data-lightbox-count]");
 const galleryItems = [...document.querySelectorAll("[data-gallery-item]")];
 let activeGalleryIndex = 0;
-let lightboxTouchStart = 0;
+let activeGallery = [];
+let galleryOpener = null;
+let lightboxTouchStart = null;
 
 function closeLightbox() {
   lightbox?.close();
 }
 
 function showGalleryImage(index) {
-  if (!lightboxImage || !galleryItems.length) return;
-  activeGalleryIndex = (index + galleryItems.length) % galleryItems.length;
-  const item = galleryItems[activeGalleryIndex];
+  if (!lightboxImage || !activeGallery.length) return;
+  activeGalleryIndex = (index + activeGallery.length) % activeGallery.length;
+  const item = activeGallery[activeGalleryIndex];
   lightboxImage.src = item.dataset.src;
   lightboxImage.alt = item.dataset.alt;
-  if (lightboxCount) lightboxCount.textContent = `${String(activeGalleryIndex + 1).padStart(2, "0")} / ${String(galleryItems.length).padStart(2, "0")}`;
+  if (lightboxCount) lightboxCount.textContent = `${String(activeGalleryIndex + 1).padStart(2, "0")} / ${String(activeGallery.length).padStart(2, "0")}`;
 }
 
-galleryItems.forEach((item, index) => {
-  item.addEventListener("click", () => {
-    if (!lightbox || !lightboxImage) return;
-    showGalleryImage(index);
+galleryItems.forEach(item => {
+  item.addEventListener("click", event => {
+    if (event.defaultPrevented || !lightbox || !lightboxImage) return;
+    galleryOpener = item;
+    const group = item.closest('[data-andes-carousel], .gallery-grid');
+    activeGallery = group ? [...group.querySelectorAll('[data-gallery-item]')] : [item];
+    showGalleryImage(activeGallery.indexOf(item));
     if (!lightbox.open) lightbox.showModal();
   });
 });
@@ -302,14 +319,76 @@ lightbox?.addEventListener("keydown", event => {
   if (event.key === "ArrowLeft") showGalleryImage(activeGalleryIndex - 1);
   if (event.key === "ArrowRight") showGalleryImage(activeGalleryIndex + 1);
 });
+lightbox?.addEventListener("close", () => {
+  // Keep the underlying rail on the photo selected in the viewer.
+  const selected = activeGallery[activeGalleryIndex];
+  const track = selected?.closest('[data-andes-track], .gallery-grid--villa');
+  if (track && track.scrollWidth > track.clientWidth) {
+    const slide = selected.closest('.andes-carousel__slide') || selected;
+    const first = track.firstElementChild;
+    track.scrollTo({left: slide.offsetLeft - first.offsetLeft, behavior: 'instant'});
+  }
+  (selected || galleryOpener)?.focus({preventScroll:true});
+});
 lightbox?.addEventListener("touchstart", event => {
-  lightboxTouchStart = event.changedTouches[0]?.clientX || 0;
+  lightboxTouchStart = event.touches.length === 1
+    ? {x: event.touches[0].clientX, y: event.touches[0].clientY} : null;
 }, { passive: true });
+lightbox?.addEventListener("touchmove", event => {
+  if (event.touches.length !== 1) lightboxTouchStart = null;
+}, { passive: true });
+lightbox?.addEventListener("touchcancel", () => {lightboxTouchStart = null;});
 lightbox?.addEventListener("touchend", event => {
-  const distance = (event.changedTouches[0]?.clientX || 0) - lightboxTouchStart;
-  if (Math.abs(distance) < 45) return;
-  showGalleryImage(activeGalleryIndex + (distance < 0 ? 1 : -1));
+  const start = lightboxTouchStart, end = event.changedTouches[0];
+  lightboxTouchStart = null;
+  if (!start || !end) return;
+  const dx = end.clientX - start.x, dy = end.clientY - start.y;
+  if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+  showGalleryImage(activeGalleryIndex + (dx < 0 ? 1 : -1));
 }, { passive: true });
+
+// All photo rails retain native touch scrolling and allow mouse dragging.
+// Suppress the click after a drag so that swiping does not open the viewer.
+document.querySelectorAll('[data-andes-track], .gallery-grid--villa').forEach(track => {
+  let drag = null, suppressClick = false;
+  track.addEventListener('dragstart', event => event.preventDefault());
+  track.addEventListener('pointerdown', event => {
+    suppressClick = false;
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    drag = {x:event.clientX, left:track.scrollLeft, id:event.pointerId};
+  });
+  track.addEventListener('pointermove', event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    if (Math.abs(event.clientX - drag.x) > 6 && !suppressClick) {
+      suppressClick = true;
+      track.classList.add('is-dragging');
+      track.setPointerCapture(event.pointerId);
+    }
+    if (suppressClick) track.scrollLeft = drag.left - (event.clientX - drag.x);
+  });
+  const end = () => {drag = null;track.classList.remove('is-dragging');};
+  track.addEventListener('pointerup', end);
+  track.addEventListener('pointercancel', end);
+  track.addEventListener('lostpointercapture', end);
+  window.addEventListener('pointerup', end);
+  track.addEventListener('click', event => {
+    if (!suppressClick) return;
+    event.preventDefault();
+    event.stopPropagation();
+    suppressClick = false;
+  }, true);
+  if (!track.matches('.gallery-grid--villa')) return;
+  track.addEventListener('keydown', event => {
+    if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key) || track.scrollWidth <= track.clientWidth) return;
+    const items = [...track.querySelectorAll('[data-gallery-item]')];
+    const start = items[0].offsetLeft;
+    const current = items.reduce((best,item,index) => Math.abs(item.offsetLeft-start-track.scrollLeft) < Math.abs(items[best].offsetLeft-start-track.scrollLeft) ? index : best,0);
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length-1 : Math.max(0, Math.min(items.length-1,current+(event.key === 'ArrowRight'?1:-1)));
+    event.preventDefault();
+    track.scrollTo({left:items[next].offsetLeft-start,behavior:reduceMotion?'instant':'smooth'});
+    items[next].focus({preventScroll:true});
+  });
+});
 
 const form = document.querySelector("[data-trip-form]");
 

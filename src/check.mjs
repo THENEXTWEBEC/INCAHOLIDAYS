@@ -23,6 +23,7 @@ catch { failures.push("dist/index.html is missing; run npm run build first."); }
 const files = failures.length ? [] : await walk(dist);
 const htmlFiles = files.filter(file => file.endsWith(".html"));
 const fileSet = new Set(files);
+const imageManifest = JSON.parse(await readFile(join(dist, "assets", "image-manifest.json"), "utf8"));
 
 if (htmlFiles.length < 10) failures.push(`Expected at least 10 HTML pages, found ${htmlFiles.length}.`);
 
@@ -36,7 +37,7 @@ for (const file of htmlFiles) {
   if (/<a[^>]+href="#"/.test(html)) failures.push(`${label}: dead # link found.`);
   if (/[\u{1F000}-\u{1FAFF}]/u.test(html)) failures.push(`${label}: emoji code point found.`);
 
-  const assetRefs = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map(match => match[1]);
+  const assetRefs = [...html.matchAll(/(?:data-src|src|href)="(\/assets\/[^"]+)"/g)].map(match => match[1]);
   for (const ref of assetRefs) {
     const target = join(dist, ref.split("?")[0]);
     if (!fileSet.has(target)) failures.push(`${label}: missing asset ${ref}.`);
@@ -55,6 +56,17 @@ for (const file of htmlFiles) {
   const imageTags = [...html.matchAll(/<img\s[^>]*>/g)].map(match => match[0]);
   for (const tag of imageTags) {
     if (!/alt="[^"]*"/.test(tag)) failures.push(`${label}: image without alt attribute.`);
+    const url = tag.match(/(?:^|\s)(?:data-)?src="([^"]+)"/)?.[1]?.split('?')[0];
+    if (!url) continue; // The lightbox is populated only after a photograph is selected.
+    const dimensions = imageManifest[url];
+    if (!dimensions) failures.push(`${label}: image has not passed decoding: ${url}.`);
+    else if (Number(tag.match(/\swidth="(\d+)"/)?.[1]) !== dimensions[0] || Number(tag.match(/\sheight="(\d+)"/)?.[1]) !== dimensions[1]) failures.push(`${label}: incorrect intrinsic dimensions for ${url}.`);
+    for (const match of tag.matchAll(/(?:data-)?srcset="([^"]+)"/g)) {
+      for (const source of match[1].split(',')) {
+        const [url, width] = source.trim().split(/\s+/);
+        if (Number(width?.replace('w','')) !== imageManifest[url]?.[0]) failures.push(`${label}: invalid responsive image descriptor: ${source}.`);
+      }
+    }
   }
 }
 

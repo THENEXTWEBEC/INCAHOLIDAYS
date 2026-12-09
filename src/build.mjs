@@ -1,4 +1,4 @@
-import { access, copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { execFile as execFileCallback } from "node:child_process";
 import { promisify } from "node:util";
 import { dirname, join } from "node:path";
@@ -9,7 +9,8 @@ import { renderAndesPrograms, renderAndesIntro } from "./andes.mjs";
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const src = join(root, "src");
 const dist = join(root, "dist");
-const assetVersion = "20261209-andes-mobile-svg-v1";
+let imageMetadata = {};
+const assetVersion = "20261209-images-carousels-v2";
 const fullContent = JSON.parse(await readFile(join(src, "full-content.json"), "utf8"));
 const fullContentEs = JSON.parse(await readFile(join(src, "full-content-es.json"), "utf8"));
 
@@ -229,12 +230,12 @@ function footer(locale = "es") {
 
 function picture(base, widths, alt, options = {}) {
   if (/\.(?:jpe?g|png|webp)$/i.test(base)) {
-    return `<img ${options.deferred ? "data-src" : "src"}="/assets/images/${base}" alt="${escapeHtml(alt)}" width="1600" height="900" ${options.priority ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" style="--media-position:${options.position || "50% 50%"}">`;
+    return `<img ${options.deferred ? "data-src" : "src"}="/assets/images/${base}" alt="${escapeHtml(alt)}" width="1600" height="900" ${options.priority ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" style="--media-position:${options.position || "50% 50%"};--mobile-media-position:${options.mobilePosition || (base.startsWith("hero-andes") ? "30% 45%" : base.startsWith("hero-galapagos") ? "65% 50%" : options.position || "50% 50%")}">`;
   }
   const largest = widths.at(-1);
   const srcset = widths.map(width => `/assets/images/${base}-${width}.webp ${width}w`).join(", ");
   return `<picture>
-    <img ${options.deferred ? "data-src" : "src"}="/assets/images/${base}-${largest}.webp" ${options.deferred ? "data-srcset" : "srcset"}="${srcset}" sizes="${options.sizes || "100vw"}" alt="${escapeHtml(alt)}" width="${largest}" height="${Math.round(largest * (options.ratio || .667))}" ${options.priority ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" style="--media-position:${options.position || "50% 50%"}">
+    <img ${options.deferred ? "data-src" : "src"}="/assets/images/${base}-${largest}.webp" ${options.deferred ? "data-srcset" : "srcset"}="${srcset}" sizes="${options.sizes || "100vw"}" alt="${escapeHtml(alt)}" width="${largest}" height="${Math.round(largest * (options.ratio || .667))}" ${options.priority ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" style="--media-position:${options.position || "50% 50%"};--mobile-media-position:${options.mobilePosition || (base.startsWith("hero-andes") ? "30% 45%" : base.startsWith("hero-galapagos") ? "65% 50%" : options.position || "50% 50%")}">
   </picture>`;
 }
 
@@ -481,19 +482,19 @@ function grandOceanSprayPage(locale = "en") {
 function yachtAnahiPage(locale = "en") {
   const es = locale === "es";
   const galleryItems = [
-    ["yacht-anahi-blue-footed-boobies.jpg", es ? "Piqueros de patas azules en Galápagos" : "Blue-footed boobies in the Galápagos"],
-    ["yacht-anahi-sea-lions.jpg", es ? "Lobos marinos descansando en la playa" : "Sea lions resting on a Galápagos beach"],
+    ["darwins-steps-boobies.jpg", es ? "Piqueros de patas azules en Galápagos" : "Blue-footed boobies in the Galápagos"],
+    ["galapagos-seal.webp", es ? "Lobos marinos descansando en la playa" : "Sea lions resting on a Galápagos beach"],
     ["yacht-anahi-kicker-rock.jpg", es ? "Kicker Rock frente a la costa de San Cristóbal" : "Kicker Rock off the coast of San Cristóbal"],
     ["yacht-anahi-galapagos-islets.jpg", es ? "Islas volcánicas y bahías de Galápagos" : "Volcanic islands and bays in the Galápagos"],
-    ["yacht-anahi-marine-iguana.jpg", es ? "Iguana marina sobre la roca volcánica" : "Marine iguana on volcanic rock"],
-    ["yacht-anahi-punta-suarez.jpg", es ? "Lobos marinos en Punta Suárez" : "Sea lions at Punta Suárez"]
+    ["darwins-steps-iguana.jpg", es ? "Iguana marina sobre la roca volcánica" : "Marine iguana on volcanic rock"],
+    ["naturalist-landing.jpg", es ? "Exploración de la costa de Galápagos" : "Exploring the Galápagos coast"]
   ];
   return `<main id="main">
     ${pageHero({ eyebrow: es ? "Galápagos · Yacht Anahi" : "Galápagos · Yacht Anahi", title: es ? "Las islas, a tu ritmo." : "The islands, at your pace.", copy: es ? "Descubre la fauna, las costas volcánicas y el silencio del Pacífico desde una base cómoda sobre el agua." : "Discover wildlife, volcanic shores and the quiet of the Pacific from a comfortable base on the water.", hero: "yacht-anahi-exterior.jpg", widths: [], position: "50% 52%", alt: es ? "Yacht Anahi navegando por las islas Galápagos" : "Yacht Anahi sailing through the Galápagos" })}
     <section class="anahi-intro section" id="story"><div class="shell anahi-intro__grid"><div class="anahi-intro__index"><span>05</span><small>${es ? "Una forma distinta de navegar" : "A different way to sail"}</small></div><div class="anahi-intro__lead"><span class="eyebrow">${es ? "El viaje" : "The journey"}</span><h2>${es ? "Cada día abre una nueva orilla." : "Every day opens onto a new shore."}</h2></div><div class="anahi-intro__detail"><p>${es ? "Yacht Anahi combina la libertad de moverse entre islas con la calma de tener siempre un lugar propio al que regresar. Baja a tierra para encontrarte con la vida silvestre y vuelve al barco para mirar el horizonte." : "Yacht Anahi combines the freedom of moving between islands with the ease of having a place of your own to return to. Step ashore for wildlife encounters, then come back on board to watch the horizon."}</p><a class="text-link" href="${localizedPath("/plan-your-trip/", locale)}?destination=galapagos&amp;experience=Yacht%20Anahi">${es ? "Consultar Yacht Anahi" : "Ask about Yacht Anahi"} ${icon("arrow")}</a></div></div></section>
     <section class="anahi-rhythm section section--muted"><div class="shell"><div class="section-heading anahi-rhythm__heading"><span class="eyebrow">${es ? "El ritmo a bordo" : "Life on board"}</span><h2>${es ? "Comodidad para mirar más lejos." : "Comfort that lets you look farther."}</h2></div><div class="anahi-rhythm__grid"><article><span>01</span><h3>${es ? "Días de fauna" : "Wildlife-led days"}</h3><p>${es ? "Piqueros, lobos marinos, iguanas marinas y aves únicas aparecen en las islas y junto a la costa." : "Boobies, sea lions, marine iguanas and singular birdlife appear on the islands and along the coast."}</p></article><article><span>02</span><h3>${es ? "Noches tranquilas" : "Quiet nights"}</h3><p>${es ? "Después de una jornada de exploración, regresa a una cabina fresca, luminosa y hecha para descansar." : "After a day of exploring, return to a cool, light-filled cabin made for resting."}</p></article><article><span>03</span><h3>${es ? "Isla por isla" : "Island by island"}</h3><p>${es ? "La ruta cambia con el paisaje: playas blancas, roca volcánica, bahías azules y horizontes abiertos." : "The route changes with the landscape: white beaches, volcanic rock, blue bays and open horizons."}</p></article></div></div></section>
-    <section class="anahi-cabins section"><div class="shell anahi-cabins__grid"><div class="anahi-cabins__copy"><span class="eyebrow">${es ? "El espacio" : "The space"}</span><h2>${es ? "Un lugar al que da gusto volver." : "A place you will want to return to."}</h2><p>${es ? "Las cabinas combinan líneas limpias, luz natural y detalles suaves para que el descanso también forme parte de la expedición." : "The cabins pair clean lines, natural light and quiet details, making rest part of the expedition too."}</p><a class="text-link" href="${localizedPath("/plan-your-trip/", locale)}?destination=galapagos&amp;experience=Yacht%20Anahi">${es ? "Consultar Yacht Anahi" : "Ask about Yacht Anahi"} ${icon("arrow")}</a></div><figure class="anahi-cabin anahi-cabin--twin reveal"><img src="/assets/images/yacht-anahi-double-cabin.png" alt="${es ? "Cabina twin convertible de Yacht Anahi" : "Yacht Anahi convertible twin cabin"}" loading="lazy" decoding="async"><figcaption>${es ? "Cabina convertible twin" : "Convertible twin cabin"}</figcaption></figure><figure class="anahi-cabin anahi-cabin--suite reveal"><img src="/assets/images/yacht-anahi-triple-suite.png" alt="${es ? "Suite triple de Yacht Anahi" : "Yacht Anahi triple suite"}" loading="lazy" decoding="async"><figcaption>${es ? "Suite triple" : "Triple suite"}</figcaption></figure></div></section>
-    <section class="anahi-wildlife section section--deep"><div class="shell anahi-wildlife__grid"><figure class="anahi-wildlife__image reveal"><img src="/assets/images/yacht-anahi-marine-iguana.jpg" alt="${es ? "Iguana marina de Galápagos sobre una roca" : "Galápagos marine iguana resting on rock"}" loading="lazy" decoding="async"></figure><div class="anahi-wildlife__copy"><span class="eyebrow light">${es ? "La vida silvestre" : "The wildlife"}</span><h2>${es ? "La naturaleza no está lejos." : "Nature is never far away."}</h2><p>${es ? "En Galápagos, el encuentro comienza antes de llegar a tierra: una silueta en el agua, unas alas sobre la cubierta, una iguana quieta sobre la lava." : "In the Galápagos, the encounter begins before you reach shore: a shape in the water, wings above the deck, an iguana still on the lava."}</p><a class="text-link light" href="${localizedPath("/destinations/galapagos/", locale)}">${es ? "Explorar Galápagos" : "Explore the Galápagos"} ${icon("diagonal")}</a></div></div></section>
+    <section class="anahi-cabins section"><div class="shell anahi-cabins__grid"><div class="anahi-cabins__copy"><span class="eyebrow">${es ? "El espacio" : "The space"}</span><h2>${es ? "Un lugar al que da gusto volver." : "A place you will want to return to."}</h2><p>${es ? "Las cabinas combinan líneas limpias, luz natural y detalles suaves para que el descanso también forme parte de la expedición." : "The cabins pair clean lines, natural light and quiet details, making rest part of the expedition too."}</p><a class="text-link" href="${localizedPath("/plan-your-trip/", locale)}?destination=galapagos&amp;experience=Yacht%20Anahi">${es ? "Consultar Yacht Anahi" : "Ask about Yacht Anahi"} ${icon("arrow")}</a></div><figure class="anahi-cabin anahi-cabin--twin reveal"><img src="/assets/images/anahi-twin-cabin.webp" alt="${es ? "Cabina twin convertible de Yacht Anahi" : "Yacht Anahi convertible twin cabin"}" loading="lazy" decoding="async"><figcaption>${es ? "Cabina convertible twin" : "Convertible twin cabin"}</figcaption></figure><figure class="anahi-cabin anahi-cabin--suite reveal"><img src="/assets/images/anahi-suite.webp" alt="${es ? "Suite de Yacht Anahi" : "Yacht Anahi suite"}" loading="lazy" decoding="async"><figcaption>${es ? "Suite a bordo" : "Suite on board"}</figcaption></figure></div></section>
+    <section class="anahi-wildlife section section--deep"><div class="shell anahi-wildlife__grid"><figure class="anahi-wildlife__image reveal"><img src="/assets/images/darwins-steps-iguana.jpg" alt="${es ? "Iguana marina de Galápagos sobre una roca" : "Galápagos marine iguana resting on rock"}" loading="lazy" decoding="async"></figure><div class="anahi-wildlife__copy"><span class="eyebrow light">${es ? "La vida silvestre" : "The wildlife"}</span><h2>${es ? "La naturaleza no está lejos." : "Nature is never far away."}</h2><p>${es ? "En Galápagos, el encuentro comienza antes de llegar a tierra: una silueta en el agua, unas alas sobre la cubierta, una iguana quieta sobre la lava." : "In the Galápagos, the encounter begins before you reach shore: a shape in the water, wings above the deck, an iguana still on the lava."}</p><a class="text-link light" href="${localizedPath("/destinations/galapagos/", locale)}">${es ? "Explorar Galápagos" : "Explore the Galápagos"} ${icon("diagonal")}</a></div></div></section>
     <section class="gallery-section section anahi-gallery" aria-label="${es ? "Galería de Yacht Anahi y Galápagos" : "Yacht Anahi and Galápagos gallery"}"><div class="shell section-heading"><span class="eyebrow reveal">${es ? "En tierra y en el agua" : "On shore and at sea"}</span><h2 class="reveal">${es ? "Mira más de cerca." : "Look closer."}</h2></div><div class="shell">${gallery(galleryItems, "anahi")}</div></section>
     ${itinerarySection(locale, es ? "Programa de expedición" : "Expedition itinerary", es ? "Expedición de 5 días" : "5-day expedition", es ? "5 días / 4 noches" : "5 days / 4 nights", exactProgramDays(locale, "Galápagos Islands", es ? "Yate catamarán Anahi" : "Expedition Itinerary (5 days / 4 nights)", 5))}
     ${itinerarySection(locale, es ? "Programa de expedición" : "Expedition itinerary", es ? "Expedición de 8 días" : "8-day expedition", es ? "8 días / 7 noches" : "8 days / 7 nights", exactProgramDays(locale, "Galápagos Islands", es ? "Itinerario de expedición (8 días / 7 noches)" : "Expedition Itinerary (8 days / 7 nights)", 8))}
@@ -1110,26 +1111,37 @@ const outputPages = [
   { key: "terms", ...pages.terms, main: termsPage() }
 ];
 
+function normalizeImages(html) {
+  return html.replace(/<img\s[^>]*>/g, tag => {
+    const url = tag.match(/(?:^|\s)(?:data-)?src="([^"]+)"/)?.[1]?.split('?')[0];
+    if (!url) return tag; // The lightbox image receives its source on opening.
+    const size = imageMetadata[url];
+    if (!size) throw new Error(`Missing image metadata: ${url}`);
+    tag = tag.replace(/\s(?:width|height)="[^"]*"/g, '');
+    tag = tag.replace('<img ', `<img width="${size[0]}" height="${size[1]}" `);
+    return tag.replace(/((?:data-)?srcset)="([^"]+)"/g, (_, attr, sources) =>
+      `${attr}="${sources.split(',').map(source => {
+        const [path] = source.trim().split(/\s+/);
+        const dimensions = imageMetadata[path.split('?')[0]];
+        if (!dimensions) throw new Error(`Missing responsive image: ${path}`);
+        return `${path} ${dimensions[0]}w`;
+      }).join(', ')}"`);
+  });
+}
+
 async function writeRoute(route, html) {
   const routeDir = route === "/" ? dist : join(dist, route.replace(/^\//, ""));
   await mkdir(routeDir, { recursive: true });
-  await writeFile(join(routeDir, "index.html"), html);
+  await writeFile(join(routeDir, "index.html"), normalizeImages(html));
 }
 
-const assetAnchors = ["yacht-anahi-exterior.jpg", "endemic-exterior.jpg", "naturalist-bahia-landscape.jpg", "darwins-steps-walk.jpg"].map(file => join(dist, "assets", "images", file));
-let hasBuiltAssets = true;
-for (const assetAnchor of assetAnchors) {
-  try { await access(assetAnchor); } catch { hasBuiltAssets = false; }
-}
-if (!hasBuiltAssets) {
-  await rm(dist, { recursive: true, force: true });
-  await mkdir(join(dist, "assets"), { recursive: true });
-  await copyTree(join(src, "assets"), join(dist, "assets"));
-  await copyTree(join(root, "assets", "images"), join(dist, "assets", "images"));
-  await execFile(process.env.INCA_IMAGE_PYTHON || "python3", [join(src, "optimize-andes-photos.py"), root, join(dist, "assets", "images")]);
-
-}
 await mkdir(join(dist, "assets"), { recursive: true });
+await copyTree(join(src, "assets"), join(dist, "assets"));
+await copyTree(join(root, "assets", "images"), join(dist, "assets", "images"));
+await execFile(process.env.INCA_IMAGE_PYTHON || "python3", [join(src, "optimize-andes-photos.py"), root, join(dist, "assets", "images")]);
+const inspected = await execFile(process.env.INCA_IMAGE_PYTHON || "python3", [join(src, "inspect-images.py"), dist]);
+imageMetadata = JSON.parse(inspected.stdout);
+await writeFile(join(dist, "assets", "image-manifest.json"), JSON.stringify(imageMetadata));
 await copyFile(join(src, "styles.css"), join(dist, "assets", "styles.css"));
 await copyFile(join(src, "app.js"), join(dist, "assets", "app.js"));
 await copyFile(join(src, "andes-carousel.js"), join(dist, "assets", "andes-carousel.js"));
@@ -1158,8 +1170,8 @@ const notFoundEn = baseHtml({
   main: notFoundMain,
   locale: "en"
 });
-await writeFile(join(dist, "404.html"), notFoundEs);
-await writeFile(join(dist, "en", "404.html"), notFoundEn);
+await writeFile(join(dist, "404.html"), normalizeImages(notFoundEs));
+await writeFile(join(dist, "en", "404.html"), normalizeImages(notFoundEn));
 
 const sitemapRoutes = outputPages.filter(p => !["privacy", "terms"].includes(p.key)).map(p => `${site.origin}${p.path}`);
 await writeFile(join(dist, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapRoutes.map(url => `  <url><loc>${url}</loc></url>`).join("\n")}\n</urlset>\n`);
