@@ -1361,3 +1361,25 @@ body[data-page="terms"] .site-header {
  .andes-carousel__slide img{object-position:var(--photo-focus-mobile,var(--photo-focus,50% 50%))}
  .andes-carousel__enlarge{right:1rem;bottom:1rem}
 }
+
+/* Rotate the three frame colors along the Andes itinerary. */
+.andes-story{
+ --andes-frame-fill:#eee5d7;
+ --andes-frame-edge:rgba(155,78,56,.3);
+ --andes-frame-highlight:rgba(255,253,248,.7);
+}
+#quito-equator,#ecuador-land-of-sun,#craft-making-villages{
+ --andes-frame-fill:#365947;
+ --andes-frame-edge:#244333;
+ --andes-frame-highlight:rgba(255,253,248,.2);
+}
+#andean-markets,#exploring-cuenca,#el-cajas{
+ --andes-frame-fill:#b85c3c;
+ --andes-frame-edge:#90442e;
+ --andes-frame-highlight:rgba(255,253,248,.25);
+}
+.andes-carousel__slide>button{
+ background:var(--andes-frame-fill);
+ border-color:var(--andes-frame-edge);
+ box-shadow:inset 0 0 0 1px var(--andes-frame-highlight);
+}

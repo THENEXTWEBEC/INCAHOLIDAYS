@@ -9,7 +9,7 @@ import { renderAndesPrograms, renderAndesIntro } from "./andes.mjs";
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const src = join(root, "src");
 const dist = join(root, "dist");
-const assetVersion = "20261209-andes-framed-v1";
+const assetVersion = "20261209-andes-color-frames-v1";
 const fullContent = JSON.parse(await readFile(join(src, "full-content.json"), "utf8"));
 const fullContentEs = JSON.parse(await readFile(join(src, "full-content-es.json"), "utf8"));
 
