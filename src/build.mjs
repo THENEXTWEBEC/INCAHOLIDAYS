@@ -1153,6 +1153,13 @@ for (const page of outputPages) {
   await writeRoute(localizedPath(page.path, "en"), baseHtml({ pageKey: page.key, title: page.title, description: page.description, path: page.path, main: page.main, image: page.image, locale: "en" }));
 }
 
+// Standalone itinerary pages receive the same image validation and cache version.
+for (const route of ["destinations/galapagos/itineraries", "en/destinations/galapagos/itineraries"]) {
+  const html = (await readFile(join(root, route, "index.html"), "utf8"))
+    .replace(/((?:app\.js|styles\.css)\?v=)[^"\s]+/g, `$1${assetVersion}`);
+  await writeRoute(`/${route}/`, html);
+}
+
 const notFoundMain = `<main id="main" class="not-found"><div class="shell"><span class="not-found__number">404</span><span class="eyebrow">The trail ends here</span><h1>This page has wandered off route.</h1><p>Return to the destination atlas or begin planning a new journey.</p><div><a class="button button--ink" href="/">Return home ${icon("arrow")}</a><a class="text-link" href="/destinations/">Explore destinations ${icon("diagonal")}</a></div></div></main>`;
 const notFoundEs = baseHtml({
   pageKey: "404",
