@@ -26,6 +26,11 @@ jobs:
         with:
           node-version: 20
 
+      - name: Set up Python for image conversion
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Prepare image tools
         run: |
           python3 -m venv "$RUNNER_TEMP/inca-image-tools"
