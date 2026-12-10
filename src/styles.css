@@ -1636,3 +1636,26 @@ body[data-page="naturalist"] .anahi-rhythm__heading h2 { max-width: 19ch; margin
   body[data-page="naturalist"] .anahi-rhythm__heading h2 { font-size: clamp(3.25rem, 11vw, 5.25rem); }
   :is(body[data-page="naturalist"], body[data-page="darwins"]) .land-itinerary__days > li { padding-block: 1.5rem 1.75rem; }
 }
+
+/* Darwin's Steps: scan four day headings and open only the details you need. */
+body[data-page="darwins"] #darwins-itinerary { scroll-margin-top: calc(var(--header-height) + 1.5rem); }
+body[data-page="darwins"] .land-itinerary--compact .section-heading p { margin-top: 1.25rem; color: var(--ink-soft); }
+body[data-page="darwins"] .land-itinerary--compact .land-itinerary__days > li { padding: 0; }
+.land-itinerary__day > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-height: 5rem;
+  padding-block: 1.4rem;
+  list-style: none;
+  cursor: pointer;
+}
+.land-itinerary__day > summary::-webkit-details-marker { display: none; }
+body[data-page="darwins"] .land-itinerary__day > summary h3 { margin: 0; }
+.land-itinerary__day > summary .icon { flex: 0 0 1.25rem; width: 1.25rem; height: 1.25rem; color: var(--clay); transition: transform .2s ease; }
+.land-itinerary__day[open] > summary .icon { transform: rotate(45deg); }
+.land-itinerary__day > div { padding-bottom: 1.75rem; }
+.land-itinerary__day > summary:hover h3 { color: var(--clay); }
+.land-itinerary__day > summary:focus-visible { outline: 2px solid var(--clay); outline-offset: 5px; }
+@media (prefers-reduced-motion: reduce) { .land-itinerary__day > summary .icon { transition: none; } }
