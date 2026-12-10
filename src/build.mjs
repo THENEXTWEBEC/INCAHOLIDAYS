@@ -10,7 +10,7 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const src = join(root, "src");
 const dist = join(root, "dist");
 let imageMetadata = {};
-const assetVersion = "20261209-images-carousels-v2";
+const assetVersion = "20261210-andes-itinerary-layout";
 const fullContent = JSON.parse(await readFile(join(src, "full-content.json"), "utf8"));
 const fullContentEs = JSON.parse(await readFile(join(src, "full-content-es.json"), "utf8"));
 
@@ -80,7 +80,7 @@ function exactProgramDays(locale, sectionKey, heading, count) {
 function itinerarySection(locale, eyebrow, title, duration, days, intro = "") {
   const es = locale === "es";
   if (!days.length) return "";
-  return `<section class="land-itinerary section"><div class="shell"><div class="section-heading"><span class="eyebrow">${escapeHtml(eyebrow)} · ${escapeHtml(duration)}</span><h2>${escapeHtml(title)}</h2>${intro ? `<p>${escapeHtml(intro)}</p>` : ""}</div><ol class="land-itinerary__days">${days.map((day,index)=>`<li><strong>${es ? "Día" : "Day"} ${index+1}${day.title ? ` · ${escapeHtml(day.title)}` : ""}</strong><div><p>${escapeHtml(day.copy)}</p></div></li>`).join("")}</ol><a class="text-link" href="${localizedPath("/plan-your-trip/", locale)}?destination=galapagos&amp;experience=${encodeURIComponent(title)}">${es ? "Consultar este programa" : "Ask about this program"} ${icon("arrow")}</a></div></section>`;
+  return `<section class="land-itinerary section"><div class="shell"><div class="section-heading"><span class="eyebrow">${escapeHtml(eyebrow)} · ${escapeHtml(duration)}</span><h2>${escapeHtml(title)}</h2>${intro ? `<p>${escapeHtml(intro)}</p>` : ""}</div><ol class="land-itinerary__days" role="list">${days.map((day,index)=>`<li><h3>${es ? "Día" : "Day"} ${index+1}${day.title ? ` · ${escapeHtml(day.title)}` : ""}</h3><div><p>${escapeHtml(day.copy)}</p></div></li>`).join("")}</ol><a class="text-link" href="${localizedPath("/plan-your-trip/", locale)}?destination=galapagos&amp;experience=${encodeURIComponent(title)}">${es ? "Consultar este programa" : "Ask about this program"} ${icon("arrow")}</a></div></section>`;
 }
 
 function sourceMarkdownHtml(source) {
@@ -650,15 +650,15 @@ function destinationPage(d, locale = "en") {
   return `<main id="main">
     ${pageHero({ eyebrow: `${d.number} · ${d.eyebrow}`, title: d.title, copy: d.short, hero: d.hero, widths: d.heroWidths, position: d.heroPosition, alt: `${d.name}, Ecuador`, credit: d.credit, scrollLabel: d.slug === "galapagos" ? (es ? "Ver opciones de viaje" : "View travel options") : "Scroll to discover" })}
     <section class="destination-story section" id="story">
-      <div class="shell story-grid story-grid--destination">
+      <div class="shell story-grid story-grid--destination${d.slug === "andes" ? " story-grid--andes" : ""}">
         <div class="story-index reveal"><span>${d.number}</span><div></div><small>${d.name}</small></div>
         <div class="story-lead reveal"><span class="eyebrow">${es ? "La experiencia" : "The experience"}</span><h2>${d.slug === "galapagos" ? (es ? "Elige dónde alojarte y cómo moverte." : "Choose where to stay and how to travel.") : d.intro}</h2></div>
-        <div class="story-detail reveal">${d.slug === "andes" ? renderAndesIntro(locale, sourceText(locale, "Ecuadorian Andes")) : `<p>${d.slug === "galapagos" ? (es ? "En crucero, duermes a bordo y navegas entre islas. En tour terrestre, te alojas en una isla y haces excursiones guiadas durante el día." : "On a cruise, sleep on board and travel between islands by sea. On a land tour, stay on an island and take guided day excursions.") : d.detail}</p>`}${d.slug === "galapagos" ? "" : `<a class="text-link" href="/plan-your-trip/?destination=${d.slug}">${es ? "Planifica tu viaje" : "Plan your trip"} ${icon("arrow")}</a>`}</div>
-        <figure class="story-visual reveal"><img src="/assets/images/${(d.storyImage || d.gallery[0])[0]}" alt="${escapeHtml((d.storyImage || d.gallery[0])[1])}" loading="lazy" decoding="async"></figure>
+        <div class="story-detail reveal">${d.slug === "andes" ? `<figure class="story-visual reveal"><img src="/assets/images/${(d.storyImage || d.gallery[0])[0]}" alt="${escapeHtml((d.storyImage || d.gallery[0])[1])}" loading="lazy" decoding="async"></figure>${renderAndesIntro(locale, sourceText(locale, "Ecuadorian Andes"))}` : `<p>${d.slug === "galapagos" ? (es ? "En crucero, duermes a bordo y navegas entre islas. En tour terrestre, te alojas en una isla y haces excursiones guiadas durante el día." : "On a cruise, sleep on board and travel between islands by sea. On a land tour, stay on an island and take guided day excursions.") : d.detail}</p>`}${d.slug === "galapagos" ? "" : `<a class="text-link" href="/plan-your-trip/?destination=${d.slug}">${es ? "Planifica tu viaje" : "Plan your trip"} ${icon("arrow")}</a>`}</div>
+        ${d.slug === "andes" ? "" : `<figure class="story-visual reveal"><img src="/assets/images/${(d.storyImage || d.gallery[0])[0]}" alt="${escapeHtml((d.storyImage || d.gallery[0])[1])}" loading="lazy" decoding="async"></figure>`}
       </div>
     </section>
     ${d.slug === "amazon" ? amazonLodges(locale) : d.slug === "galapagos" ? `${galapagosCruise(locale)}<section id="land-tours" class="galapagos-program-group section section--muted"><div class="shell"><div class="section-heading"><span class="eyebrow">${es ? "Tours terrestres · alojamiento en tierra" : "Land-based tours · accommodation on land"}</span><h2>${es ? "Duerme en tierra. Explora las islas de día." : "Stay on land. Explore the islands by day."}</h2><p>${es ? "Estas opciones tienen alojamiento en una isla y excursiones guiadas; no son cruceros." : "These options include accommodation on an island and guided excursions; they are not cruises."}</p></div>${naturalistFeature(locale)}${darwinsStepsFeature(locale)}</div></section>` : ""}
-    ${["nono", "andes"].includes(d.slug) ? `<section class="nono-stay-link section section--muted"><div class="shell"><div><span class="eyebrow">${es ? "Alojamiento en Nono" : "Stay in Nono"}</span><h2>${es ? "Conoce Villa Doris." : "Meet Villa Doris."}</h2><p>${es ? "Descubre la casa, sus habitaciones y jardines antes de planificar tu estancia." : "Explore the house, rooms and gardens as you plan your stay."}</p><a class="text-link" href="${localizedPath("/villa-doris/", locale)}">${es ? "Conoce Villa Doris" : "Discover Villa Doris"} ${icon("arrow")}</a></div></div></section>` : ""}
+    ${d.slug === "nono" ? `<section class="nono-stay-link section section--muted"><div class="shell"><div><span class="eyebrow">${es ? "Alojamiento en Nono" : "Stay in Nono"}</span><h2>${es ? "Conoce Villa Doris." : "Meet Villa Doris."}</h2><p>${es ? "Descubre la casa, sus habitaciones y jardines antes de planificar tu estancia." : "Explore the house, rooms and gardens as you plan your stay."}</p><a class="text-link" href="${localizedPath("/villa-doris/", locale)}">${es ? "Conoce Villa Doris" : "Discover Villa Doris"} ${icon("arrow")}</a></div></div></section>` : ""}
     <!--full-copy-->
 ${["galapagos", "andes"].includes(d.slug) ? "" : `    <section class="gallery-section section">
       <div class="shell section-heading"><span class="eyebrow reveal">A sense of place</span><h2 class="reveal">Look closer.</h2></div>
