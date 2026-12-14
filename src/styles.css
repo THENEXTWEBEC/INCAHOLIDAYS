@@ -1682,3 +1682,40 @@ body[data-page="darwins"] .land-itinerary__day > summary h3 { margin: 0; }
   .lodge-gallery figure, .lodge-gallery figure:nth-child(3n+2) { flex-basis: 86%; min-width: 0; }
   .lodge-gallery img { display: block; width: 100%; height: auto; min-height: 0; aspect-ratio: 4 / 3; object-fit: cover; }
 }
+
+/* Cuenca: pair the chapter title with its introduction above the excursions. */
+#cuenca {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+  column-gap: clamp(2rem, 5.5vw, 6rem);
+  row-gap: clamp(2rem, 4vw, 3.5rem);
+}
+#cuenca > .andes-chapter__heading {
+  margin: 0;
+  align-self: center;
+  align-items: center;
+  gap: 1rem;
+}
+#cuenca > .andes-chapter__heading h3 {
+  max-width: none;
+  font-size: clamp(2.5rem, 4.4vw, 4.4rem);
+  font-weight: 600;
+  text-align: center;
+}
+#cuenca > .andes-chapter__intro {
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  align-self: center;
+}
+#cuenca > .andes-chapter__intro p { margin: 0; }
+#cuenca > .andes-story { grid-column: 1 / -1; }
+#cuenca .andes-carousel__slide > button { align-items: start; }
+@media (min-width: 761px) and (max-width: 1000px) {
+  #cuenca { column-gap: 2rem; }
+}
+@media (max-width: 760px) {
+  #cuenca { grid-template-columns: minmax(0, 1fr); row-gap: 1.8rem; }
+  #cuenca > .andes-chapter__heading h3 { font-size: clamp(2.1rem, 7.5vw, 3rem); }
+  #cuenca > .andes-chapter__intro { font-size: .95rem; }
+}
