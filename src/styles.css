@@ -1744,3 +1744,31 @@ body[data-page="darwins"] .land-itinerary__day > summary h3 { margin: 0; }
   max-height: var(--photo-stage);
   align-self: center;
 }
+
+/* Shared editorial alignment in both languages. */
+.intro-copy__body { margin-inline: 0; }
+:is(.intro-copy, .story-lead, .story-detail, .split-heading, .atlas-intro, .about-statement__grid, .anahi-intro__grid, .andes-story__copy, .full-copy__text) { min-width: 0; text-align: start; }
+:is(.intro-grid, .story-grid, .split-heading, .atlas-intro, .about-statement__grid, .anahi-intro__grid) > * { min-width: 0; }
+:is(.story-detail, .andes-story__copy, .full-copy__text, .legal-grid article) :is(p, li) { overflow-wrap: break-word; }
+.section-heading > p { max-width: 65ch; margin-top: 1.25rem; line-height: 1.7; }
+.split-heading > p { margin-top: 0; }
+.split-heading, .atlas-intro { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(2rem, 4vw, 4rem); }
+.split-heading h2 { max-width: 18ch; }
+.andes-chapter__intro { margin-inline-start: 0; }
+#cuenca > .andes-chapter__heading h3 { text-align: start; }
+.text-link { max-width: 100%; white-space: normal; overflow-wrap: break-word; }
+@media (max-width: 1000px) {
+  .story-detail { padding-top: 0; }
+  .about-statement__grid > div { margin-inline: 0; }
+}
+@media (max-width: 760px) {
+  .split-heading, .atlas-intro { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .split-heading h2 { max-width: 100%; }
+  .section-heading > p, .story-grid--destination .story-detail p { max-width: 100%; }
+  .intro-copy__body { max-width: 100%; margin-top: 1.5rem; }
+  .story-detail > .text-link + .text-link { display: flex; width: fit-content; margin-top: .75rem; }
+  .andes-chapter__heading { grid-template-columns: minmax(0, 1fr) auto; gap: .75rem 1rem; }
+  .andes-chapter__heading > span { grid-column: 1 / -1; }
+  .andes-chapter__heading > h3 { grid-column: 1; }
+  .andes-chapter__heading > a { grid-column: 2; }
+}
