@@ -1728,3 +1728,19 @@ body[data-page="darwins"] .land-itinerary__day > summary h3 { margin: 0; }
 }
 #historic-haciendas > .andes-chapter__heading > span { grid-column: 1 / -1; }
 #historic-haciendas > .andes-chapter__heading > h3 { grid-column: 1; }
+
+/* Keep the complete photographic mount inside each carousel stage.
+   A definite grid row and image limit prevent intrinsic portrait sizes from
+   pushing the lower frame edge beneath the clipped carousel viewport. */
+.andes-carousel__slide > button {
+  min-width: 0;
+  min-height: 0;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.andes-carousel__slide img {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  max-height: var(--photo-stage);
+  align-self: center;
+}
